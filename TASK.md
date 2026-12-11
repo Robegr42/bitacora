@@ -14,7 +14,7 @@ Seguimiento del roadmap de [SPEC.md](SPEC.md), sección 48. Conserva los identif
 
 La carpeta `plans/` contiene los planes de estas tareas. Cuando se solicite planificar una tarea, crea su archivo con el formato `plans/Bxx-nombre-descriptivo.md` y enlázalo desde la entrada correspondiente.
 
-Un plan describe alcance, pasos, dependencias, decisiones y verificación de su tarea. El desarrollo local está documentado hasta B02. El aprovisionamiento remoto de B03 se difiere. La siguiente tarea es B03.
+Un plan describe alcance, pasos, dependencias, decisiones y verificación de su tarea. El desarrollo local está documentado hasta B03. El aprovisionamiento remoto de B03 se difiere. La siguiente tarea es B04.
 
 ## Tareas completadas
 
@@ -38,15 +38,17 @@ Un plan describe alcance, pasos, dependencias, decisiones y verificación de su 
 
   Verificado el 2026-11-26: `npm ci`, lint, typecheck, formato y build correctos; auditoría de npm sin vulnerabilidades detectadas. `/` redirige a `/dashboard`; el panel responde HTTP 200 en desarrollo y producción. Chrome comprueba 360, 768 y 1280 px sin desbordamiento ni errores de consola; menú móvil por teclado, foco atrapado, Escape, retorno de foco, cierre al seleccionar enlace, botón de cierre y salto al contenido. Capturas de escritorio, móvil y menú revisadas. Sin lógica de dominio, datos simulados, DB ni autenticación. Estructura y prueba manual en [README.md](README.md).
 
-## Roadmap pendiente
+- [x] **B03 — PostgreSQL** (alcance adaptado a desarrollo local)
 
-- [ ] **B03 — PostgreSQL** (alcance adaptado a desarrollo local)
+  Plan: [B03 — PostgreSQL](plans/B03-postgresql.md).
 
   Alcance adaptado: Crear DB local de desarrollo. Configurar variables. Verificar conexión. El aprovisionamiento remoto del alcance original se difiere.
 
   Aceptación: Aplicación conecta a PostgreSQL.
 
   Adaptación del 2026-11-27: el usuario no dispone de servicios y se prepara PostgreSQL local con Docker Compose, entorno local y diagnóstico Node.js (`SELECT 1`). La conexión remota original permanece pendiente. El usuario inició el servicio Docker con permisos locales; `npm run db:check` y `npm run db:check -- --direct` verificaron la conexión real con resultado correcto. Verificación: lint, typecheck, formato, cinco pruebas `test:db` y build correctos; auditoría de instalación npm sin vulnerabilidades. No hay modelos ni migraciones de B04.
+
+## Roadmap pendiente
 
 - [ ] **B04 — Prisma**
 

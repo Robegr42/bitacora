@@ -54,3 +54,78 @@ Requiere Node.js 24 y npm 11. Ejecuta npm ci y npm run dev para iniciar el proye
   independientes de descargas de tipografías. No hay selector de temas.
 - `.gitignore` limita la antigua exclusión Python `lib/` a `/lib/` para poder
   versionar `src/lib/`. No hay cambios de esquema ni servicios provisionados.
+
+## PostgreSQL de desarrollo (B03)
+
+Por indicación del usuario se prepara primero PostgreSQL local; la aceptación de
+DB remota de SPEC B03 sigue pendiente. B04 añade la persistencia descrita más abajo.
+Supabase ofrece tanto [servicio remoto como desarrollo local con Docker](https://supabase.com/docs/guides/local-development).
+Para este batch basta un contenedor de PostgreSQL, sin Auth ni Storage.
+
+Requiere Docker Engine activo, Docker Compose v2 y permiso para usar el servicio.
+Desde la raíz del repositorio:
+
+```sh
+cp .env.example .env.local # Solo si todavía no existe: conserva tu configuración.
+npm run db:up
+npm run db:check
+npm run db:check -- --direct
+npm run test:db
+```
+
+El diagnóstico debe imprimir «conexión DATABASE_URL verificada (SELECT 1)» y
+terminar con código cero; la segunda ejecución comprueba `DIRECT_URL`. Solo
+consulta una constante, sin crear ni modificar datos. La configuración local usa
+credenciales ficticias de desarrollo: si cambias `POSTGRES_PASSWORD`, actualiza
+ambas URLs con la misma contraseña, codificando los caracteres especiales para
+URL. La imagen solo aplica esas credenciales al inicializar un volumen nuevo;
+cambiarlas en el archivo no cambia la contraseña de una DB existente.
+
+Si Linux informa `permission denied` al acceder a Docker, inicia el servicio con
+los permisos de tu instalación; por ejemplo:
+
+```sh
+sudo docker compose --env-file .env.local up -d --wait postgres
+```
+
+Después, `npm run db:check` puede ejecutarse como usuario normal. No hace falta
+usar sudo para npm ni cambiar permisos del socket de Docker.
+
+`compose.yaml` usa PostgreSQL 17 Alpine, una rama estable mantenida, con puerto
+`54329` publicado únicamente en loopback y volumen `bitacora-dev_postgres-data`.
+Se elige un puerto distinto al habitual para evitar interferir con otras bases
+locales. Los timestamps de la sesión usan UTC. Para detenerlo:
+
+```sh
+npm run db:down
+```
+
+Este comando conserva el volumen. No añadas `-v` si necesitas conservar los datos.
+El usuario inicial es administrador únicamente de este contenedor de desarrollo.
+La separación de conexiones y sus límites se describen en B04.
+
+El diagnóstico carga `.env.local` con `@next/env`, exige `APP_ENV=development` o
+`staging`, rechaza `NODE_ENV=production` y limita conexión y consulta a cinco
+segundos cada una. No imprime URLs ni mensajes crudos del driver. Estas marcas
+previenen usos accidentales: las credenciales deben corresponder al entorno
+correcto. El build y las páginas siguen funcionando sin DB. B04 comparte la
+validación de URL y TLS con el diagnóstico; `pg` pasa a runtime como driver del
+adaptador Prisma, sin añadir otro repositorio de persistencia.
+
+### Conexión remota pendiente
+
+Al disponer de un proyecto de desarrollo, configura `DATABASE_URL` con su URL de
+aplicación y `DIRECT_URL` con la administrativa. No hay proveedor contratado ni
+recurso remoto creado. Consulta la [guía de conexión de Supabase](https://supabase.com/docs/guides/database/connecting-to-postgres)
+para elegir conexión directa o pooler según red y entorno; una conexión de sesión
+puede ser alternativa a la directa cuando no haya IPv6. Desde B04,
+`prisma.config.ts` selecciona `DIRECT_URL` explícitamente.
+
+Para remoto, usa `sslmode=verify-full`. El diagnóstico solo permite desactivar TLS
+en `localhost`, `127.0.0.1` o `::1`. Si el proveedor requiere una CA adicional,
+descarga su certificado oficial y configura `NODE_EXTRA_CA_CERTS` con la ruta del
+archivo al ejecutar Node; no desactives la validación. No combines parámetros
+`sslcert`, `sslkey` o `sslrootcert` en la URL: [pg puede reemplazar la configuración TLS](https://node-postgres.com/features/ssl).
+Ejecuta ambos diagnósticos para verificar cada ruta real. Guarda credenciales en
+`.env.local` ignorado por Git o en el gestor de secretos del entorno; nunca en
+variables `NEXT_PUBLIC_`.

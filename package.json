@@ -14,7 +14,12 @@
     "lint": "eslint . --max-warnings=0",
     "typecheck": "next typegen && tsc --noEmit",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "db:up": "docker compose --env-file .env.local up -d --wait postgres",
+    "db:down": "docker compose --env-file .env.local down",
+    "db:check": "node scripts/check-db.mjs",
+    "test:db": "node --test scripts/check-db.test.mjs",
+    "test": "vitest run tests/db/connection.test.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "7.0.9",
