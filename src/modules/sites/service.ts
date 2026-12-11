@@ -86,6 +86,13 @@ export function sitesService(database: PrismaClient) {
     update(principal: Principal, input: unknown) {
       return write(principal, async (repository) => {
         const data = validate(updateSiteSchema, input);
+        if (data.status === "INACTIVE") {
+          const site = await repository.find(data.id);
+          if (!site) throw new SiteError("NOT_FOUND");
+          if (site.version !== data.version) throw new SiteError("CONFLICT");
+          if (await repository.hasActiveLocations(site.id))
+            throw new SiteError("ACTIVE_LOCATIONS");
+        }
         if (await repository.update(data)) return { id: data.id };
         if (!(await repository.find(data.id))) throw new SiteError("NOT_FOUND");
         throw new SiteError("CONFLICT");

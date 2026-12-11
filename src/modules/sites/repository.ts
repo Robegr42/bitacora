@@ -62,6 +62,12 @@ export function sitesRepository(
         select: { id: true, name: true, code: true },
       });
     },
+    hasActiveLocations(siteId: string) {
+      return tx.location.findFirst({
+        where: { organizationId, siteId, status: "ACTIVE" },
+        select: { id: true },
+      });
+    },
     create({ name, code, address }: z.output<typeof createSiteSchema>) {
       return tx.site.create({
         data: { organizationId, name, code, address: address || null },

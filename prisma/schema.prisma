@@ -40,10 +40,52 @@ model Site {
   version        Int          @default(0)
   createdAt      DateTime     @default(now()) @db.Timestamptz(3)
   updatedAt      DateTime     @default(now()) @updatedAt @db.Timestamptz(3)
+  locations      Location[]
 
   @@unique([organizationId, id])
   @@unique([organizationId, code])
   @@index([organizationId, name, id])
+}
+
+enum LocationType {
+  SITE
+  BUILDING
+  FLOOR
+  DEPARTMENT
+  ROOM
+  OFFICE
+  WAREHOUSE
+  AREA
+  OTHER
+}
+
+enum LocationStatus {
+  ACTIVE
+  INACTIVE
+}
+
+model Location {
+  id             String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String         @db.Uuid
+  siteId         String         @db.Uuid
+  site           Site           @relation(fields: [organizationId, siteId], references: [organizationId, id], onDelete: Restrict)
+  parentId       String?        @db.Uuid
+  parent         Location?      @relation("LocationHierarchy", fields: [organizationId, siteId, parentId], references: [organizationId, siteId, id], onDelete: Restrict, onUpdate: NoAction)
+  children       Location[]     @relation("LocationHierarchy")
+  name           String
+  code           String
+  type           LocationType
+  status         LocationStatus @default(ACTIVE)
+  version        Int            @default(0)
+  createdAt      DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime       @default(now()) @updatedAt @db.Timestamptz(3)
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, siteId, id])
+  @@unique([organizationId, siteId, code])
+  @@index([organizationId, name, id])
+  @@index([organizationId, siteId, name, id])
+  @@index([organizationId, siteId, parentId])
 }
 
 enum UserStatus {

@@ -14,7 +14,7 @@ Seguimiento del roadmap de [SPEC.md](SPEC.md), sección 48. Conserva los identif
 
 La carpeta `plans/` contiene los planes de estas tareas. Cuando se solicite planificar una tarea, crea su archivo con el formato `plans/Bxx-nombre-descriptivo.md` y enlázalo desde la entrada correspondiente.
 
-Un plan describe alcance, pasos, dependencias, decisiones y verificación de su tarea. El desarrollo local está documentado hasta B10. El aprovisionamiento remoto de B03 se difiere. La siguiente tarea es B11.
+Un plan describe alcance, pasos, dependencias, decisiones y verificación de su tarea. El desarrollo local está documentado hasta B11. El aprovisionamiento remoto de B03 se difiere. La siguiente tarea es B12.
 
 ## Tareas completadas
 
@@ -110,13 +110,17 @@ Un plan describe alcance, pasos, dependencias, decisiones y verificación de su 
 
   Verificado el 2026-12-07. `/sites` permite buscar, filtrar, crear, editar, desactivar, reactivar y seleccionar centros activos. El servidor comprueba la organización y los permisos de lectura y gestión. PostgreSQL garantiza la unicidad del código por organización y la ficha detecta ediciones obsoletas. La quinta migración está aplicada en desarrollo local con el centro inicial `PRINCIPAL`. Pasaron lint, tipos, formato, build, validación de Prisma, 18 pruebas unitarias, 20 de integración y la suite de Playwright. El flujo de centros se verificó en móvil, tableta y escritorio. Prueba manual en [README.md](README.md#centros-b10).
 
-## Roadmap pendiente
+- [x] **B11 — Locations**
 
-- [ ] **B11 — Locations**
+  Plan: [B11 — Ubicaciones](plans/B11-locations.md).
 
   Alcance: Modelo Location. Parent/child. CRUD.
 
   Aceptación: Árbol de ubicaciones funcional.
+
+  Verificado el 2026-12-08. `/locations` permite consultar, crear, editar y activar o desactivar ubicaciones raíz y subordinadas por centro. PostgreSQL exige que los centros y padres pertenezcan a la organización correspondiente. El servidor impide los ciclos y serializa cambios de padre y estado. Se aplicó la migración en `bitacora_dev` y se verificaron los privilegios de `bitacora_app`. Pasaron lint, tipos, formato, build, generación y validación de Prisma, 15 pruebas unitarias, 5 de diagnóstico, 24 de integración en serie y 25 de Playwright. Las dos omisiones de B05 corresponden al escenario ejecutado en escritorio. Prueba manual en [README.md](README.md#ubicaciones-b11).
+
+## Roadmap pendiente
 
 - [ ] **B12 — Location tree UI**
 

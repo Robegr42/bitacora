@@ -449,3 +449,33 @@ Las lecturas usan `location.view`. Las escrituras también requieren
 `location.manage`. El servidor toma la organización de la sesión validada y
 verifica que el centro pertenezca a ella. La versión de la ficha evita que una
 edición antigua sobrescriba una más reciente.
+
+## Ubicaciones (B11)
+
+Con PostgreSQL local activo y el administrador preparado, regenera el cliente,
+aplica la migración y actualiza los permisos de la cuenta PostgreSQL de la aplicación.
+
+```sh
+npm run db:generate
+npm run db:migrate
+npm run users:setup-dev
+npm run dev
+```
+
+1. En **Ubicaciones**, selecciona **Crear ubicación** y elige un centro activo.
+   Registra un edificio como **Raíz del centro** y guarda.
+2. Abre **Crear ubicación subordinada** desde la ficha del edificio, registra
+   un piso y guarda. Crea una sala bajo el piso. También puedes buscar la
+   ubicación superior por nombre o código desde el formulario.
+3. En el listado, filtra por centro o estado. Abre una ficha, guarda una edición
+   y comprueba el mensaje de éxito.
+4. Intenta desactivar el centro mientras tiene ubicaciones activas. En las
+   fichas, desactiva primero la sala, después el piso y por último el edificio.
+   Comprueba que siguen disponibles al filtrar por **Inactivas**. Reactívalas
+   en el orden inverso con el centro activo.
+
+La profundidad de la jerarquía es flexible. El código se normaliza a mayúsculas
+y es único dentro de cada centro. El centro se fija al crear la ubicación y el
+padre puede cambiar dentro del mismo centro. El servidor exige `location.view`
+para consultar y también `location.manage` para guardar. Las asignaciones
+actuales cubren toda la organización.
