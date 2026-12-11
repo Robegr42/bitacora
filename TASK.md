@@ -1,0 +1,399 @@
+# Tareas del proyecto
+
+Seguimiento del roadmap de [SPEC.md](SPEC.md), sección 48. Conserva los identificadores B01–B62 y su orden recomendado. Consulta la especificación completa y [AGENTS.md](AGENTS.md) antes de planificar o implementar una tarea.
+
+## Uso del seguimiento
+
+- Todas las tareas comienzan pendientes. Marca una casilla solo cuando la implementación cumpla sus criterios de aceptación y la Definition of Done de la sección 54 de `SPEC.md`.
+- Para indicar trabajo iniciado, añade `En curso` junto al título sin marcar la casilla. Si hay un bloqueo, describe la causa junto a la tarea.
+- Implementa únicamente la tarea o el alcance solicitado; esta lista no inicia B01.
+- Las pruebas y las reglas de seguridad se aplican desde que una funcionalidad las necesite. B55–B58 consolidan esas comprobaciones; no justifican posponerlas.
+- Los hitos MVP 1, MVP 2 y MVP 3 están definidos en la sección 49 de `SPEC.md`. Esta lista conserva el orden del roadmap y no redefine esos hitos.
+
+## Planes
+
+La carpeta `plans/` contiene los planes de estas tareas. Cuando se solicite planificar una tarea, crea su archivo con el formato `plans/Bxx-nombre-descriptivo.md` y enlázalo desde la entrada correspondiente.
+
+Un plan describe alcance, pasos, dependencias, decisiones y verificación de su tarea. El desarrollo local está documentado hasta B01. El aprovisionamiento remoto de B03 se difiere. La siguiente tarea es B02.
+
+## Tareas completadas
+
+- [x] **B01 — Bootstrap**
+
+  Plan: [B01 — Bootstrap](plans/B01-bootstrap.md).
+
+  Alcance: Crear Next.js. TypeScript. ESLint. Prettier. Configuración básica. `.env.example`. README inicial.
+
+  Aceptación: `npm run dev` funciona. `npm run lint` funciona. `npm run build` funciona.
+
+  Verificado el 2026-11-26: `npm ci`, lint, typecheck, formato y build. Desarrollo y producción responden HTTP 200; Chrome comprueba título, idioma español, contenido, ausencia de errores de consola y ausencia de desbordamiento a 360, 768 y 1280 px. Sin DB ni credenciales. Node.js 24.22.3 y npm 11.19.1; preparación y comandos en [README.md](README.md). ESLint 9 se conserva por compatibilidad con los plugins de Next.js; su aviso de fin de soporte queda documentado.
+
+## Roadmap pendiente
+
+- [ ] **B02 — UI base**
+
+  Alcance: Tailwind. shadcn/ui. Layout dashboard. Sidebar. Header. Breadcrumbs. Responsive básico.
+
+  Aceptación: Dashboard shell visible. Navegación responsive. No lógica de dominio todavía.
+
+- [ ] **B03 — PostgreSQL** (alcance adaptado a desarrollo local)
+
+  Alcance adaptado: Crear DB local de desarrollo. Configurar variables. Verificar conexión. El aprovisionamiento remoto del alcance original se difiere.
+
+  Aceptación: Aplicación conecta a PostgreSQL.
+
+  Adaptación del 2026-11-27: el usuario no dispone de servicios y se prepara PostgreSQL local con Docker Compose, entorno local y diagnóstico Node.js (`SELECT 1`). La conexión remota original permanece pendiente. El usuario inició el servicio Docker con permisos locales; `npm run db:check` y `npm run db:check -- --direct` verificaron la conexión real con resultado correcto. Verificación: lint, typecheck, formato, cinco pruebas `test:db` y build correctos; auditoría de instalación npm sin vulnerabilidades. No hay modelos ni migraciones de B04.
+
+- [ ] **B04 — Prisma**
+
+  Alcance: Instalar Prisma. Schema inicial. Primera migración. Seed infrastructure.
+
+  Aceptación: Migraciones reproducibles. `prisma generate` funciona.
+
+- [ ] **B05 — Authentication**
+
+  Alcance: Login. Logout. Session. Middleware/protección. Página login.
+
+  Aceptación: Usuario no autenticado no entra al dashboard.
+
+- [ ] **B06 — Users**
+
+  Alcance: Modelo User. CRUD mínimo. Activar/desactivar usuario.
+
+  Aceptación: Admin puede ver usuarios.
+
+- [ ] **B07 — Roles y permisos**
+
+  Alcance: Role. Permission. UserRole. RolePermission. Seed de permisos.
+
+  Aceptación: Permisos persistidos y asignables.
+
+- [ ] **B08 — Servicio de permisos**
+
+  Alcance: Crear: `can(user, permission); assertPermission()`.
+
+  Aceptación: Rutas/acciones sensibles validan permisos en servidor.
+
+- [ ] **B09 — Organización**
+
+  Alcance: Modelo Organization. Organización inicial. Contexto de organización.
+
+  Aceptación: Datos principales asociados a `organizationId`.
+
+- [ ] **B10 — Centros**
+
+  Alcance: Modelo Site. CRUD. Select de Site.
+
+  Aceptación: Un centro puede crearse y editarse.
+
+- [ ] **B11 — Locations**
+
+  Alcance: Modelo Location. Parent/child. CRUD.
+
+  Aceptación: Árbol de ubicaciones funcional.
+
+- [ ] **B12 — Location tree UI**
+
+  Alcance: Vista árbol. Expand/collapse. Selector jerárquico.
+
+  Aceptación: Navegación usable con múltiples niveles.
+
+- [ ] **B13 — Asset categories**
+
+  Alcance: Modelo. CRUD. Parent/child opcional.
+
+  Aceptación: Categorías gestionables.
+
+- [ ] **B14 — People**
+
+  Alcance: Modelo Person. CRUD. Búsqueda.
+
+  Aceptación: Persona seleccionable como responsable.
+
+- [ ] **B15 — Suppliers**
+
+  Alcance: Modelo Supplier. CRUD.
+
+  Aceptación: Proveedor asignable a activos.
+
+- [ ] **B16 — Asset base model**
+
+  Alcance: Modelo Asset. Relación categoría. Ubicación. Responsable. Proveedor.
+
+  Aceptación: Migración creada.
+
+- [ ] **B17 — Asset create**
+
+  Alcance: Formulario. Zod. Service. Server action.
+
+  Aceptación: Puede crearse un activo válido.
+
+- [ ] **B18 — Inventory number generator**
+
+  Alcance: Definir formato inicial. Secuencia. Evitar duplicados.
+
+  Aceptación: Cada activo recibe número único.
+
+- [ ] **B19 — Asset list**
+
+  Alcance: Tabla. Paginación. Orden. Búsqueda.
+
+  Aceptación: No cargar todos los registros de golpe.
+
+- [ ] **B20 — Asset filters**
+
+  Alcance: Categoría. Estado. Ubicación. Responsable.
+
+  Aceptación: Filtros combinables.
+
+- [ ] **B21 — Asset detail**
+
+  Alcance: Header. Datos. Metadata. Acciones.
+
+  Aceptación: Página completa de detalle.
+
+- [ ] **B22 — Dynamic attributes**
+
+  Alcance: Definiciones. Valores. Inputs dinámicos.
+
+  Aceptación: Categoría puede definir atributos.
+
+- [ ] **B23 — Object storage**
+
+  Alcance: Configurar storage. Upload service. Seguridad.
+
+  Aceptación: Archivo subido y referenciado desde DB.
+
+- [ ] **B24 — Asset documents**
+
+  Alcance: Adjuntar documento. Listar. Descargar. Eliminar según permisos.
+
+  Aceptación: Fotos/facturas utilizables.
+
+- [ ] **B25 — Public asset ID**
+
+  Alcance: Crear `publicId`. Resolver activo desde public ID.
+
+  Aceptación: URLs no exponen ID secuencial.
+
+- [ ] **B26 — QR**
+
+  Alcance: Generar QR. Vista escaneable. Página `/a/[publicId]`.
+
+  Aceptación: Escanear QR abre el activo correcto.
+
+- [ ] **B27 — Label V1**
+
+  Alcance: Plantilla fija. QR. Número. Nombre. PDF.
+
+  Aceptación: Etiqueta imprimible.
+
+- [ ] **B28 — Operation model**
+
+  Alcance: Operation. OperationAsset. Enums. Migración.
+
+  Aceptación: Operaciones persistidas.
+
+- [ ] **B29 — Operation state machine**
+
+  Alcance: Definir transiciones válidas. Ejemplo: `DRAFT -> SUBMITTED; SUBMITTED -> PENDING_APPROVAL; PENDING_APPROVAL -> APPROVED; APPROVED -> EXECUTING; EXECUTING -> COMPLETED`.
+
+  Aceptación: Transiciones inválidas rechazadas.
+
+- [ ] **B30 — Registration operation**
+
+  Alcance: Formalizar alta mediante operación. Relacionar asset/operation.
+
+  Aceptación: Alta deja historial.
+
+- [ ] **B31 — Transfer operation**
+
+  Alcance: Seleccionar activos. Origen. Destino. Motivo.
+
+  Aceptación: Traslado creado sin modificar aún activo.
+
+- [ ] **B32 — Transfer execution**
+
+  Alcance: Validar. Transacción. Cambiar location. Completar operación.
+
+  Aceptación: Transferencia atómica.
+
+- [ ] **B33 — Disposal operation**
+
+  Alcance: Crear solicitud. Motivo. Fecha. Adjuntos.
+
+  Aceptación: Baja no elimina asset.
+
+- [ ] **B34 — Disposal execution**
+
+  Alcance: Cambiar estado. Conservar datos. Registrar fecha.
+
+  Aceptación: Activo queda `DISPOSED`.
+
+- [ ] **B35 — AuditLog**
+
+  Alcance: Modelo. Audit service. Eventos principales.
+
+  Aceptación: Altas/traslados/bajas generan auditoría.
+
+- [ ] **B36 — Asset timeline**
+
+  Alcance: Query timeline. UI cronológica.
+
+  Aceptación: Historial legible.
+
+- [ ] **B37 — ApprovalWorkflow**
+
+  Alcance: Workflow model. CRUD básico.
+
+  Aceptación: Workflow configurable.
+
+- [ ] **B38 — Approval steps**
+
+  Alcance: Steps. Orden. Roles/users.
+
+  Aceptación: Workflow multi-step.
+
+- [ ] **B39 — Submit operation**
+
+  Alcance: Resolver workflow. Crear ApprovalRequest. Cambiar estado.
+
+  Aceptación: Operación entra en aprobación.
+
+- [ ] **B40 — Approval inbox**
+
+  Alcance: Vista: `Pendientes de mi aprobación`.
+
+  Aceptación: Usuario solo ve solicitudes relevantes.
+
+- [ ] **B41 — Approve operation**
+
+  Alcance: Validar permiso. Validar step. Registrar decisión.
+
+  Aceptación: Avanza al siguiente step.
+
+- [ ] **B42 — Reject operation**
+
+  Alcance: Comentario. Decision. Estado operación.
+
+  Aceptación: Rechazo trazable.
+
+- [ ] **B43 — Anti self-approval**
+
+  Alcance: Validar requester. Configuración workflow.
+
+  Aceptación: Solicitante no aprueba su propia operación cuando esté prohibido.
+
+- [ ] **B44 — Dashboard KPIs**
+
+  Alcance: Total activos. Valor. Estados. Pendientes.
+
+  Aceptación: KPIs calculados desde DB.
+
+- [ ] **B45 — Dashboard charts**
+
+  Alcance: Categorías. Ubicaciones. Altas/bajas.
+
+  Aceptación: Charts responsive.
+
+- [ ] **B46 — Location dashboard**
+
+  Alcance: Dashboard filtrado por árbol.
+
+  Aceptación: KPIs de un subárbol de ubicación.
+
+- [ ] **B47 — InventorySession**
+
+  Alcance: Modelo. Crear sesión.
+
+  Aceptación: Sesión determina activos esperados.
+
+- [ ] **B48 — Inventory scanning**
+
+  Alcance: Escáner QR web. Registrar scan.
+
+  Aceptación: Funciona desde móvil.
+
+- [ ] **B49 — Inventory reconciliation**
+
+  Alcance: Clasificar: `FOUND; MISSING; WRONG_LOCATION; UNREGISTERED`.
+
+  Aceptación: Resumen automático.
+
+- [ ] **B50 — Close inventory**
+
+  Alcance: Cierre. Bloqueo de nuevos scans. Reporte final.
+
+  Aceptación: Sesión cerrada inmutable.
+
+- [ ] **B51 — Reports CSV**
+
+  Alcance: Export activos. Filtros.
+
+  Aceptación: CSV respeta filtros.
+
+- [ ] **B52 — Reports XLSX**
+
+  Alcance: Export Excel.
+
+  Aceptación: Columnas y formatos correctos.
+
+- [ ] **B53 — Internal notifications**
+
+  Alcance: Modelo. Badge. Inbox.
+
+  Aceptación: Eventos de aprobación crean notificación.
+
+- [ ] **B54 — Email notifications**
+
+  Alcance: Provider. Templates. Eventos.
+
+  Aceptación: Error email no rompe operación principal.
+
+- [ ] **B55 — Security hardening**
+
+  Alcance: Rate limiting. Headers. Review permisos. Validación inputs.
+
+  Aceptación: Checklist de seguridad completado.
+
+- [ ] **B56 — Unit tests**
+
+  Alcance: Cubrir: Permissions. Operation states. Inventory numbers. Approvals. Self approval.
+
+  Aceptación: Tests automáticos en CI.
+
+- [ ] **B57 — Integration tests**
+
+  Alcance: DB test. Transactions.
+
+  Aceptación: Servicios críticos probados.
+
+- [ ] **B58 — Playwright E2E**
+
+  Alcance: Login. Create asset. Transfer. Approval. Disposal. Inventory.
+
+  Aceptación: Happy paths automatizados.
+
+- [ ] **B59 — Observability**
+
+  Alcance: Structured logging. Error monitoring. Correlation IDs.
+
+  Aceptación: Errores productivos diagnosticables.
+
+- [ ] **B60 — Backup and restore**
+
+  Alcance: Configuración. Documentar restore. Realizar restore de prueba.
+
+  Aceptación: Restauración validada.
+
+- [ ] **B61 — CI/CD**
+
+  Alcance: Pipeline: `install; lint; typecheck; test; build; deploy staging`.
+
+  Aceptación: Pull requests verificadas automáticamente.
+
+- [ ] **B62 — Production deploy**
+
+  Alcance: Production DB. Storage. Env. Domain. Monitoring.
+
+  Aceptación: Release inicial accesible.

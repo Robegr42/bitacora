@@ -1,0 +1,20 @@
+node_modules/
+src/generated/prisma/
+.bitacora-dev-auth.json
+test-results/
+playwright-report/
+.next/
+out/
+build/
+coverage/
+package-lock.json
+next-env.d.ts
+*.tsbuildinfo
+.env*
+!.env.example
+
+# Documentación previa al bootstrap; conservar su formato original.
+AGENTS.md
+SPEC.md
+TASK.md
+plans/

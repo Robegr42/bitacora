@@ -14,7 +14,7 @@ dist/
 downloads/
 eggs/
 .eggs/
-lib/
+/lib/
 lib64/
 parts/
 sdist/
@@ -207,6 +207,23 @@ cython_debug/
 # .vscode/
 # Temporary file for partial code execution
 tempCodeRunnerFile.py
+
+# Node.js / Next.js
+node_modules/
+/src/generated/prisma/
+/.bitacora-dev-auth.json
+/test-results/
+/playwright-report/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+.vercel/
+
+# Entornos locales y secretos; el ejemplo sí se versiona.
+.env*
+!.env.example
 
 # Ruff stuff:
 .ruff_cache/
