@@ -22,5 +22,18 @@ export async function seedDevelopment(database: PrismaClient): Promise<void> {
       create: { code: "BITACORA_DEMO", name: "Organización de desarrollo" },
     });
     await seedSystemRoles(tx, organization.id);
+    const site = await tx.site.findFirst({
+      where: { organizationId: organization.id },
+      select: { id: true },
+    });
+    if (!site)
+      await tx.site.createMany({
+        data: {
+          organizationId: organization.id,
+          name: "Centro principal",
+          code: "PRINCIPAL",
+        },
+        skipDuplicates: true,
+      });
   });
 }

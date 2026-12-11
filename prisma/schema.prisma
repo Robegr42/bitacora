@@ -21,6 +21,29 @@ model Organization {
   updatedAt DateTime           @default(now()) @updatedAt @db.Timestamptz(3)
   users     User[]
   roles     Role[]
+  sites     Site[]
+}
+
+enum SiteStatus {
+  ACTIVE
+  INACTIVE
+}
+
+model Site {
+  id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String       @db.Uuid
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  name           String
+  code           String
+  address        String?
+  status         SiteStatus   @default(ACTIVE)
+  version        Int          @default(0)
+  createdAt      DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime     @default(now()) @updatedAt @db.Timestamptz(3)
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, code])
+  @@index([organizationId, name, id])
 }
 
 enum UserStatus {

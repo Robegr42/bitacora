@@ -14,7 +14,7 @@ Seguimiento del roadmap de [SPEC.md](SPEC.md), sección 48. Conserva los identif
 
 La carpeta `plans/` contiene los planes de estas tareas. Cuando se solicite planificar una tarea, crea su archivo con el formato `plans/Bxx-nombre-descriptivo.md` y enlázalo desde la entrada correspondiente.
 
-Un plan describe alcance, pasos, dependencias, decisiones y verificación de su tarea. El desarrollo local está documentado hasta B09. El aprovisionamiento remoto de B03 se difiere. La siguiente tarea es B10.
+Un plan describe alcance, pasos, dependencias, decisiones y verificación de su tarea. El desarrollo local está documentado hasta B10. El aprovisionamiento remoto de B03 se difiere. La siguiente tarea es B11.
 
 ## Tareas completadas
 
@@ -102,13 +102,15 @@ Un plan describe alcance, pasos, dependencias, decisiones y verificación de su 
 
   Verificado el 2026-12-07. Se reutilizan el modelo `Organization` y el seed `BITACORA_DEMO`, activo en desarrollo local. El contexto de la sesión proporciona el UUID, nombre y código de la organización de la cuenta. El encabezado muestra su nombre, y usuarios y roles se acotan por `organizationId`. Pasaron lint, tipos, formato, build, validación de Prisma, 18 pruebas unitarias, 17 de integración y 19 de Playwright. Playwright comprobó el encabezado con dos organizaciones en móvil, tableta y escritorio. Dos repeticiones de autenticación se omiten por configuración. Prueba manual en [README.md](README.md#organización-activa-b09).
 
-## Roadmap pendiente
-
-- [ ] **B10 — Centros**
+- [x] **B10 — Centros**
 
   Alcance: Modelo Site. CRUD. Select de Site.
 
   Aceptación: Un centro puede crearse y editarse.
+
+  Verificado el 2026-12-07. `/sites` permite buscar, filtrar, crear, editar, desactivar, reactivar y seleccionar centros activos. El servidor comprueba la organización y los permisos de lectura y gestión. PostgreSQL garantiza la unicidad del código por organización y la ficha detecta ediciones obsoletas. La quinta migración está aplicada en desarrollo local con el centro inicial `PRINCIPAL`. Pasaron lint, tipos, formato, build, validación de Prisma, 18 pruebas unitarias, 20 de integración y la suite de Playwright. El flujo de centros se verificó en móvil, tableta y escritorio. Prueba manual en [README.md](README.md#centros-b10).
+
+## Roadmap pendiente
 
 - [ ] **B11 — Locations**
 

@@ -418,3 +418,34 @@ si conservas el nombre inicial del seed. Abre **Usuarios** o **Roles** para
 comprobar que se mantiene el mismo contexto al navegar. Si el entorno de pruebas
 dispone de una cuenta en una segunda organización, abre una sesión privada con
 esa cuenta y verifica que el encabezado muestra la organización que le corresponde.
+
+## Centros (B10)
+
+Con PostgreSQL local activo y la cuenta de B05 preparada, aplica la migración,
+crea los datos iniciales y habilita los permisos de la aplicación.
+
+```sh
+npm run db:generate
+npm run db:migrate
+npm run db:seed
+npm run users:setup-dev
+npm run dev
+```
+
+1. Entra como administrador y abre **Centros**. El seed añade **Centro principal**
+   a la organización de desarrollo cuando todavía no tiene centros.
+2. Selecciona **Crear centro**. Introduce el nombre, un código y, si corresponde,
+   la dirección. El código se guarda en mayúsculas y es único en la
+   organización. Admite hasta 32 caracteres, empieza con una letra o un número
+   y puede contener guiones o guiones bajos.
+3. En la ficha, edita el nombre o la dirección y guarda. Regresa al listado,
+   filtra por nombre, código o estado y usa **Abrir centro activo** para abrir
+   la ficha de un centro de la página filtrada.
+4. Cambia el estado a **Inactivo** y guarda. El filtro **Inactivos** conserva
+   la ficha y permite abrirla para reactivar el centro. El selector ofrece
+   los centros activos.
+
+Las lecturas usan `location.view`. Las escrituras también requieren
+`location.manage`. El servidor toma la organización de la sesión validada y
+verifica que el centro pertenezca a ella. La versión de la ficha evita que una
+edición antigua sobrescriba una más reciente.

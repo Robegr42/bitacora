@@ -67,6 +67,20 @@ it("reproduce migraciones, restricciones y seed en PostgreSQL aislado", async ()
     );
     expect(original.status).toBe("ACTIVE");
     expect(original.createdAt).toBeInstanceOf(Date);
+    const site = await database.site.findUniqueOrThrow({
+      where: {
+        organizationId_code: { organizationId: original.id, code: "PRINCIPAL" },
+      },
+    });
+    const editedSite = await database.site.update({
+      where: { id: site.id },
+      data: {
+        name: "Centro editado",
+        code: "NUEVO_CODIGO",
+        status: "INACTIVE",
+      },
+    });
+
     await database.organization.update({
       where: { id: original.id },
       data: { name: "Nombre editado", status: "INACTIVE" },
@@ -76,6 +90,9 @@ it("reproduce migraciones, restricciones y seed en PostgreSQL aislado", async ()
     });
     await seedDevelopment(database);
     expect(await database.organization.count()).toBe(1);
+    expect(
+      await database.site.findMany({ where: { organizationId: original.id } }),
+    ).toEqual([editedSite]);
     expect(await database.permission.count()).toBe(
       Object.keys(permissionDescriptions).length,
     );

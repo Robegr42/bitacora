@@ -48,6 +48,13 @@ async function main() {
         roleId: foreignReader.id,
       },
     });
+    await fixture.database.site.create({
+      data: {
+        organizationId: foreignOrganization.id,
+        name: "Centro de otra organización",
+        code: "OTRO",
+      },
+    });
     for (const project of ["mobile", "tablet", "desktop"]) {
       await fixture.database.user.create({
         data: {
