@@ -17,12 +17,16 @@ export function AppBreadcrumbs() {
     "/roles": "Roles",
     "/sites": "Centros",
     "/sites/new": "Crear centro",
+    "/locations": "Ubicaciones",
+    "/locations/new": "Crear ubicación",
   };
   let label = labels[pathname] ?? "Dashboard";
   if (pathname.startsWith("/users/") && pathname !== "/users/new")
     label = "Detalle de usuario";
   if (pathname.startsWith("/sites/") && pathname !== "/sites/new")
     label = "Detalle de centro";
+  if (pathname.startsWith("/locations/") && pathname !== "/locations/new")
+    label = "Detalle de ubicación";
   return (
     <Breadcrumb aria-label="Ruta de navegación">
       <BreadcrumbList>

@@ -479,3 +479,19 @@ y es único dentro de cada centro. El centro se fija al crear la ubicación y el
 padre puede cambiar dentro del mismo centro. El servidor exige `location.view`
 para consultar y también `location.manage` para guardar. Las asignaciones
 actuales cubren toda la organización.
+
+## Árbol de ubicaciones (B12)
+
+1. En **Ubicaciones**, elige un centro y pulsa **Explorar jerarquía**. Abre el
+   edificio, el piso y la sala. Usa Tab y Enter para expandir y contraer. El
+   nombre y el código de cada ubicación enlazan a su ficha.
+2. Abre una ubicación y, en **Ubicación superior**, explora otra rama o busca
+   por nombre o código. Comprueba la ruta completa antes de guardar. Al editar,
+   el selector omite la ubicación actual y sus descendientes.
+3. Usa **Dejar en la raíz** para quitar la ubicación superior. Guarda y recarga
+   la ficha para verificar el cambio. Elige otro centro y vuelve a abrir el
+   árbol para consultar su jerarquía.
+
+El árbol carga páginas de ubicaciones por rama. Permite consultar también las
+inactivas. El selector ofrece padres activos del centro y el servidor vuelve
+a validar la selección al guardar. B12 utiliza la migración de B11.

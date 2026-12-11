@@ -14,7 +14,7 @@ Seguimiento del roadmap de [SPEC.md](SPEC.md), sección 48. Conserva los identif
 
 La carpeta `plans/` contiene los planes de estas tareas. Cuando se solicite planificar una tarea, crea su archivo con el formato `plans/Bxx-nombre-descriptivo.md` y enlázalo desde la entrada correspondiente.
 
-Un plan describe alcance, pasos, dependencias, decisiones y verificación de su tarea. El desarrollo local está documentado hasta B11. El aprovisionamiento remoto de B03 se difiere. La siguiente tarea es B12.
+Un plan describe alcance, pasos, dependencias, decisiones y verificación de su tarea. El desarrollo local está documentado hasta B12. El aprovisionamiento remoto de B03 se difiere. La siguiente tarea es B13.
 
 ## Tareas completadas
 
@@ -120,13 +120,17 @@ Un plan describe alcance, pasos, dependencias, decisiones y verificación de su 
 
   Verificado el 2026-12-08. `/locations` permite consultar, crear, editar y activar o desactivar ubicaciones raíz y subordinadas por centro. PostgreSQL exige que los centros y padres pertenezcan a la organización correspondiente. El servidor impide los ciclos y serializa cambios de padre y estado. Se aplicó la migración en `bitacora_dev` y se verificaron los privilegios de `bitacora_app`. Pasaron lint, tipos, formato, build, generación y validación de Prisma, 15 pruebas unitarias, 5 de diagnóstico, 24 de integración en serie y 25 de Playwright. Las dos omisiones de B05 corresponden al escenario ejecutado en escritorio. Prueba manual en [README.md](README.md#ubicaciones-b11).
 
-## Roadmap pendiente
+- [x] **B12 — Location tree UI**
 
-- [ ] **B12 — Location tree UI**
+  Plan: [B12 — Árbol de ubicaciones](plans/B12-location-tree-ui.md).
 
   Alcance: Vista árbol. Expand/collapse. Selector jerárquico.
 
   Aceptación: Navegación usable con múltiples niveles.
+
+  Verificado el 2026-12-08. `/locations` permite explorar un árbol por centro con ramas paginadas, teclado y reintento de carga. El formulario muestra la ruta de la ubicación superior y excluye de la selección la ubicación en edición y sus descendientes. Se reutiliza el esquema de B11. Pasaron lint, tipos, formato, validación de Prisma, build, 16 pruebas unitarias, 25 de integración y 25 de Playwright. El flujo se verificó en móvil, tableta y escritorio. Las dos omisiones previstas corresponden al caso de revocación ejecutado en escritorio. Prueba manual en [README.md](README.md#árbol-de-ubicaciones-b12).
+
+## Roadmap pendiente
 
 - [ ] **B13 — Asset categories**
 

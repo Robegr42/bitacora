@@ -26,5 +26,6 @@ export const config = {
     "/users/:path*",
     "/roles/:path*",
     "/sites/:path*",
+    "/locations/:path*",
   ],
 };

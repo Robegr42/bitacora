@@ -318,3 +318,140 @@ it("pagina el catálogo y la selección de padres con búsqueda literal", async 
     hasNextPage: false,
   });
 });
+
+it("pagina ramas por centro y devuelve la ruta completa de ubicaciones homónimas", async () => {
+  const db = fixture.database;
+  const site = await sites.create(admin, { name: "Árbol", code: "ARBOL" });
+  const root = await create(site.id, "EDIFICIO");
+  const floor = await create(site.id, "PISO", root.id);
+  const room = await create(site.id, "SALA", floor.id);
+  const desk = await create(site.id, "PUESTO_A", room.id);
+  const other = await create(site.id, "EDIFICIO_B");
+  const otherDesk = await create(site.id, "PUESTO_B", other.id);
+  await db.location.updateMany({
+    where: { id: { in: [desk.id, otherDesk.id] } },
+    data: { name: "Puesto" },
+  });
+  await db.location.createMany({
+    data: Array.from({ length: 20 }, (_, index) => ({
+      ...fields(`ANEXO_${String(index).padStart(2, "0")}`, root.id),
+      organizationId,
+      siteId: site.id,
+    })),
+  });
+  const inactive = await create(site.id, "ARCHIVO", other.id);
+  await locations.update(
+    admin,
+    write(inactive.id, "ARCHIVO", other.id, "INACTIVE"),
+  );
+
+  const request = { siteId: site.id, mode: "browse" };
+  await expect(
+    locations.branch(reader, { ...request, parentId: null }),
+  ).resolves.toMatchObject({
+    hasNextPage: false,
+    nodes: [
+      { id: root.id, hasChildren: true },
+      { id: other.id, hasChildren: true },
+    ],
+  });
+  const first = await locations.branch(reader, {
+    ...request,
+    parentId: root.id,
+  });
+  expect(first.nodes).toHaveLength(20);
+  expect(first.hasNextPage).toBe(true);
+  await expect(
+    locations.branch(reader, { ...request, parentId: root.id, page: 2 }),
+  ).resolves.toMatchObject({
+    nodes: [{ id: floor.id, hasChildren: true }],
+    hasNextPage: false,
+  });
+  await expect(
+    locations.branch(reader, { ...request, parentId: room.id }),
+  ).resolves.toMatchObject({
+    nodes: [{ id: desk.id, hasChildren: false }],
+  });
+  await expect(
+    locations.branch(reader, { ...request, parentId: other.id }),
+  ).resolves.toMatchObject({
+    nodes: [{ id: inactive.id, status: "INACTIVE" }, { id: otherDesk.id }],
+  });
+
+  const options = await locations.searchParents(reader, {
+    siteId: site.id,
+    q: "Puesto",
+  });
+  expect(options.locations.map(({ path }) => path.map(({ id }) => id))).toEqual(
+    expect.arrayContaining([
+      [root.id, floor.id, room.id, desk.id],
+      [other.id, otherDesk.id],
+    ]),
+  );
+  await expect(locations.detail(reader, desk.id)).resolves.toMatchObject({
+    path: [{ id: root.id }, { id: floor.id }, { id: room.id }, { id: desk.id }],
+  });
+
+  const select = { ...request, mode: "select", locationId: root.id };
+  await expect(
+    locations.branch(reader, { ...select, parentId: null }),
+  ).resolves.toMatchObject({
+    nodes: [{ id: other.id, hasChildren: true }],
+  });
+  await expect(
+    locations.branch(reader, {
+      ...select,
+      locationId: otherDesk.id,
+      parentId: null,
+    }),
+  ).resolves.toMatchObject({
+    nodes: [
+      { id: root.id, hasChildren: true },
+      { id: other.id, hasChildren: false },
+    ],
+  });
+  for (const parentId of [root.id, room.id, inactive.id]) {
+    await expect(
+      locations.branch(reader, { ...select, parentId }),
+    ).rejects.toHaveProperty("code", "NOT_FOUND");
+  }
+  await expect(
+    locations.searchParents(reader, {
+      siteId: site.id,
+      q: "Puesto",
+      locationId: root.id,
+    }),
+  ).resolves.toMatchObject({
+    locations: [
+      { id: otherDesk.id, path: [{ id: other.id }, { id: otherDesk.id }] },
+    ],
+  });
+  await expect(
+    locations.branch(plain, { ...request, parentId: null }),
+  ).rejects.toHaveProperty("code", "FORBIDDEN");
+  const otherSite = await sites.create(admin, {
+    name: "Árbol separado",
+    code: "ARBOL_B",
+  });
+  await expect(
+    locations.branch(reader, {
+      ...request,
+      siteId: otherSite.id,
+      parentId: room.id,
+    }),
+  ).rejects.toHaveProperty("code", "NOT_FOUND");
+  const foreign = await db.site.create({
+    data: {
+      name: "Ajeno",
+      code: "ARBOL_AJENO",
+      organizationId: foreignOrganizationId,
+    },
+  });
+  await expect(
+    locations.branch(reader, {
+      ...request,
+      siteId: foreign.id,
+      parentId: null,
+    }),
+  ).rejects.toHaveProperty("code", "SITE_NOT_FOUND");
+});

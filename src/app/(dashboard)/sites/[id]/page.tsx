@@ -43,6 +43,12 @@ export default async function SitePage({
         <p className="mt-2 text-sm text-muted-foreground">
           {site.code} · {site.status === "ACTIVE" ? "Activo" : "Inactivo"}
         </p>
+        <Link
+          href={`/locations?siteId=${site.id}`}
+          className="mt-2 inline-flex min-h-10 items-center text-sm text-primary underline"
+        >
+          Ver ubicaciones del centro
+        </Link>
       </div>
       {(created === "1" || saved === "1") && (
         <p role="status" className="rounded-lg border bg-secondary p-4 text-sm">
