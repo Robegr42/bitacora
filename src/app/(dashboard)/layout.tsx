@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { AppHeader } from "@/components/layout/app-header";
 import { AppSidebar } from "@/components/layout/app-sidebar";
+import { currentIdentity } from "@/auth/session";
+import { redirect } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
@@ -9,6 +11,7 @@ export default async function DashboardLayout({
 }: {
   children: ReactNode;
 }) {
+  if (!(await currentIdentity())) redirect("/login");
   return (
     <div className="flex min-h-svh bg-muted/40">
       <a

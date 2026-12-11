@@ -1,0 +1,71 @@
+import "./load-env";
+import { randomBytes } from "node:crypto";
+import { spawn } from "node:child_process";
+import { access } from "node:fs/promises";
+import { isolatedDatabase } from "../tests/helpers/postgres";
+import { hashPassword } from "../src/modules/auth/services/password";
+
+async function main() {
+  await access(".next/BUILD_ID");
+  const fixture = await isolatedDatabase();
+  try {
+    const password = randomBytes(24).toString("base64url");
+    const organization = await fixture.database.organization.create({
+      data: { name: "Organización E2E", code: "E2E" },
+    });
+    const hash = await hashPassword(password);
+    const foreignOrganization = await fixture.database.organization.create({
+      data: { name: "Otra organización E2E", code: "FOREIGN_E2E" },
+    });
+    const foreign = await fixture.database.user.create({
+      data: {
+        organizationId: foreignOrganization.id,
+        name: "Cuenta ajena E2E",
+        email: "foreign@example.test",
+        credential: { create: { passwordHash: hash } },
+      },
+    });
+    for (const project of ["mobile", "tablet", "desktop"]) {
+      await fixture.database.user.create({
+        data: {
+          organizationId: organization.id,
+          name: "Cuenta E2E",
+          email: `${project}@example.test`,
+          credential: { create: { passwordHash: hash } },
+        },
+      });
+    }
+    const exitCode = await new Promise<number>((resolve, reject) => {
+      const child = spawn(
+        process.execPath,
+        ["node_modules/@playwright/test/cli.js", "test"],
+        {
+          stdio: "inherit",
+          env: {
+            ...process.env,
+            APP_ENV: "development",
+            DATABASE_URL: fixture.url,
+            DIRECT_URL: fixture.url,
+            AUTH_SECRET: randomBytes(48).toString("base64url"),
+            NEXTAUTH_URL: "http://127.0.0.1:3105",
+            E2E_PASSWORD: password,
+            E2E_FOREIGN_USER_ID: foreign.id,
+            BITACORA_E2E_ISOLATED: "true",
+          },
+        },
+      );
+      child.on("error", reject);
+      child.on("exit", (code) => resolve(code ?? 1));
+    });
+    process.exitCode = exitCode;
+  } finally {
+    await fixture.close();
+  }
+}
+
+main().catch(() => {
+  console.error(
+    "No se pudo completar E2E. Revisa el build, PostgreSQL local y la instalación de Chromium.",
+  );
+  process.exitCode = 1;
+});

@@ -198,3 +198,108 @@ migración y seed se verifican con ese parche; no se fuerza una versión mayor.
 Para crear futuras migraciones, revisar primero el diff del esquema y generar
 SQL con la CLI instalada. Versionar el SQL revisado junto al esquema y aplicarlo
 mediante `npm run db:migrate`; no usar `db push` para sustituir el historial.
+
+## Autenticación local (B05)
+
+Se usa **NextAuth 4.24.15 estable**, compatible con Next.js 16 y React 19, con el
+[proveedor Credentials](https://next-auth.js.org/providers/credentials) y la
+[integración de servidor de la rama 4](https://next-auth.js.org/configuration/nextjs).
+Se conserva un único PostgreSQL local. Las credenciales se verifican mediante
+Argon2id; NextAuth gestiona cifrado de tokens, cookies y CSRF. No se usa la rama
+beta de NextAuth ni se requiere un servicio Supabase Auth adicional.
+
+Con PostgreSQL activo y `.env.local` de B03 configurado:
+
+```sh
+npm run db:migrate
+npm run db:seed
+npm run auth:setup-dev
+npm run dev
+```
+
+Abre <http://localhost:3000/login>. El comando prepara la cuenta
+`desarrollo@bitacora.local` en `BITACORA_DEMO`, con contraseña aleatoria guardada
+en `.bitacora-dev-auth.json` en la raíz, ignorado por Git y con permisos `0600`.
+Abre ese archivo localmente para consultar la contraseña; el comando no la
+imprime. No hay contraseña compartida o versionada. Repetir el comando conserva
+la identidad, contraseña y secreto existentes; no reactiva usuarios ni cambia
+su organización. Si se interrumpe una preparación, puede reutilizar las
+credenciales locales ya guardadas sin restablecer una identidad existente.
+
+La preparación modifica únicamente `DATABASE_URL`, y añade `AUTH_SECRET` y
+`NEXTAUTH_URL` si faltan o el secreto no alcanza el mínimo; conserva el resto de
+`.env.local` y restringe sus permisos a `0600`. `DIRECT_URL` permanece intacta.
+Reinicia `npm run dev` si estaba abierto antes de preparar el entorno.
+
+`bitacora_app` es el rol PostgreSQL de runtime. B05 le concede lectura de
+organizaciones, usuarios y hashes, así como lectura e inserción y actualización
+de sesiones y límites de login. Las migraciones y el seed usan la cuenta
+administrativa. La preparación comprueba que el rol carece de atributos elevados
+y de permisos para crear tablas o actualizar credenciales. Para habilitar la
+gestión de usuarios, sigue la preparación de B06. Si ya hay
+una cuenta de runtime personalizada o un rol homónimo con permisos elevados,
+falla sin restablecer su contraseña. Este rol técnico no es un rol RBAC.
+
+`AUTH_SECRET` debe ser aleatorio y tener al menos 32 caracteres. El comando local
+genera 48 bytes aleatorios. `NEXTAUTH_URL` define el origen canónico, sin rutas ni
+credenciales: HTTP solo se admite en loopback con `APP_ENV=development`; staging
+y producción requieren HTTPS y cookies Secure. Los secretos son exclusivos del
+servidor. Sin configuración válida, el login queda deshabilitado, el panel
+redirige a `/login` y los endpoints de autenticación responden de forma controlada.
+
+`src/auth/` encapsula NextAuth y la configuración. El proxy comprueba el token
+en `/dashboard`, `/users` y `/roles`. `requireAccess()` comprueba en servidor la
+sesión persistida, su vencimiento y el estado actual del usuario y su
+organización. React comparte esa lectura dentro de una petición. El dashboard
+es dinámico y en esta etapa muestra la vista general a las cuentas con sesión
+activa.
+
+El esquema añade `User` mínimo vinculado a `Organization`, `PasswordCredential`,
+`AuthSession` y `LoginThrottle`. B06 amplía ese modelo para la gestión de usuarios.
+El email se normaliza y es único globalmente
+en esta fase: una identidad pertenece a una organización. PostgreSQL respalda
+unicidad, normalización y relaciones; `Person` se incorporará cuando corresponda.
+
+Las sesiones tienen un máximo absoluto de ocho horas, aunque NextAuth renueve
+la cookie. Logout es POST con CSRF y revoca la sesión actual en PostgreSQL antes
+de devolver éxito: copiar de nuevo una cookie cerrada no recupera el acceso.
+Si falla la revocación, el handler devuelve error, conserva la cookie y permite
+reintentar. El cierre de sesión afecta a la sesión actual. El cliente solo recibe
+identidad básica, sin hashes ni tokens.
+
+El login limita a diez intentos por email normalizado cada quince minutos,
+incluyendo intentos concurrentes y correctos. Los mensajes no distinguen usuario
+inexistente, desactivado o contraseña incorrecta. Las redirecciones solo admiten
+`/dashboard` y `/login` del origen configurado. La cuenta local permite entrar al
+panel. La gestión de usuarios requiere los permisos de B06.
+
+Para verificar el flujo con cuentas y DB temporales:
+
+```sh
+npm test
+npm run test:db
+npm run test:integration
+npm run build
+npx playwright install chromium
+npm run test:e2e
+```
+
+Si usas Chrome ya instalado, puedes omitir su descarga y ejecutar, por ejemplo:
+
+```sh
+PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/opt/google/chrome/chrome npm run test:e2e
+```
+
+E2E requiere el build previo y un puerto `3105` libre. Crea una DB local aleatoria,
+cuentas de prueba con distintos permisos y un secreto efímero. Comprueba login,
+recarga, logout, replay de cookies, caducidad, estado, CSRF, teclado, estados de
+envío/error y ausencia de desbordamiento a 360, 768 y 1280 px. La prueba de fallo
+de logout bloquea solo una fila de su DB temporal y comprueba que no se anuncie
+éxito si PostgreSQL no confirma la revocación. Se eliminan las DBs al terminar.
+Las capturas quedan en `test-results/`, ignorado por Git; no se generan trazas con
+contraseñas o cookies. Los tests no usan la cuenta local persistente.
+
+Antes de exponer el servicio a Internet quedan pendientes el despliegue seguro y
+el hardening de B55: límites adicionales en el perímetro y política de limpieza
+de registros técnicos de sesiones e intentos. Registro público, recuperación de
+contraseña, SSO y gestión de cuentas no forman parte de B05.

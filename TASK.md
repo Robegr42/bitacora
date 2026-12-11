@@ -14,7 +14,7 @@ Seguimiento del roadmap de [SPEC.md](SPEC.md), sección 48. Conserva los identif
 
 La carpeta `plans/` contiene los planes de estas tareas. Cuando se solicite planificar una tarea, crea su archivo con el formato `plans/Bxx-nombre-descriptivo.md` y enlázalo desde la entrada correspondiente.
 
-Un plan describe alcance, pasos, dependencias, decisiones y verificación de su tarea. El desarrollo local está documentado hasta B04. El aprovisionamiento remoto de B03 se difiere. La siguiente tarea es B05.
+Un plan describe alcance, pasos, dependencias, decisiones y verificación de su tarea. El desarrollo local está documentado hasta B05. El aprovisionamiento remoto de B03 se difiere. La siguiente tarea es B06.
 
 ## Tareas completadas
 
@@ -58,13 +58,17 @@ Un plan describe alcance, pasos, dependencias, decisiones y verificación de su 
 
   Verificado el 2026-11-27: Prisma CLI, cliente y adaptador PostgreSQL 7.10.1, cliente exclusivo del servidor e inicialización diferida. Único modelo `Organization` con UUID, código único, estados y timestamps UTC; adelanta solo la tabla mínima de B09 según el plan. Migración SQL transaccional aplicada a desarrollo y reproducida dos veces en una DB temporal independiente. Seed explícito de desarrollo repetido sin duplicar ni sobrescribir datos editados. `npm ci` y build sin credenciales, generación, validación, lint, typecheck, formato, cuatro pruebas Vitest, cinco pruebas B03 e integración PostgreSQL correctos. `npm audit`: cero vulnerabilidades tras el override acotado de `effect`. `.env.local` conservado; separación de variables runtime/administración implementada, pero el rol PostgreSQL restringido sigue pendiente antes de usar datos reales o desplegar. Detalles y prueba manual en [README.md](README.md).
 
-## Roadmap pendiente
+- [x] **B05 — Authentication**
 
-- [ ] **B05 — Authentication**
+  Plan: [B05 — Authentication](plans/B05-authentication.md).
 
   Alcance: Login. Logout. Session. Middleware/protección. Página login.
 
   Aceptación: Usuario no autenticado no entra al dashboard.
+
+  Verificado el 2026-11-27: NextAuth 4.24.15 estable, Argon2id, React Hook Form/Zod, login responsive y logout con revocación persistida. Proxy verifica JWT; layout y página verifican en servidor sesión, vencimiento y estado actual de usuario y organización. `User` mínimo, credenciales, sesiones y límite atómico de intentos se añaden mediante migración transaccional; CRUD y RBAC siguen pendientes. Cuenta real local generada sin contraseña versionada y verificada con el rol PostgreSQL restringido `bitacora_app`; preparación repetida sin sobrescribir credenciales, `.env.local` conservado salvo las variables necesarias. Instalación limpia, lint, typecheck, formato, nueve pruebas Vitest, cinco pruebas B03, seis pruebas de integración PostgreSQL y build sin credenciales correctos. Diez casos Playwright pasan a 360, 768 y 1280 px; dos duplicados del fallo de persistencia se omiten intencionalmente porque se ejecuta en escritorio. Se verificaron CSRF, cookies manipuladas/vencidas, replay tras logout, revocación fallida y recuperación. Capturas revisadas y `npm audit` sin vulnerabilidades. Credenciales locales en `.bitacora-dev-auth.json`, ignorado por Git; uso y límites en [README.md](README.md).
+
+## Roadmap pendiente
 
 - [ ] **B06 — Users**
 

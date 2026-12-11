@@ -19,4 +19,50 @@ model Organization {
   status    OrganizationStatus @default(ACTIVE)
   createdAt DateTime           @default(now()) @db.Timestamptz(3)
   updatedAt DateTime           @default(now()) @updatedAt @db.Timestamptz(3)
+  users     User[]
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+}
+
+model User {
+  id             String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String              @db.Uuid
+  organization   Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  email          String              @unique
+  name           String
+  status         UserStatus          @default(ACTIVE)
+  createdAt      DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime            @default(now()) @updatedAt @db.Timestamptz(3)
+  credential     PasswordCredential?
+  sessions       AuthSession[]
+
+  @@index([organizationId])
+}
+
+model PasswordCredential {
+  userId       String   @id @db.Uuid
+  user         User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  passwordHash String
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+}
+
+model AuthSession {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String    @db.Uuid
+  user      User      @relation(fields: [userId], references: [id], onDelete: Restrict)
+  expiresAt DateTime  @db.Timestamptz(3)
+  revokedAt DateTime? @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model LoginThrottle {
+  email           String   @id
+  attempts        Int
+  windowStartedAt DateTime @db.Timestamptz(3)
 }

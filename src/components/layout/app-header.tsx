@@ -1,6 +1,7 @@
 import { AppBreadcrumbs } from "./app-breadcrumbs";
 import { AppSidebar } from "./app-sidebar";
 import { MobileNavigation } from "./mobile-navigation";
+import { LogoutButton } from "@/modules/auth/components/logout-button";
 
 export function AppHeader({ permissions }: { permissions: readonly string[] }) {
   return (
@@ -13,6 +14,7 @@ export function AppHeader({ permissions }: { permissions: readonly string[] }) {
           <AppBreadcrumbs />
         </div>
       </div>
+      <LogoutButton />
     </header>
   );
 }
