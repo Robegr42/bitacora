@@ -1,4 +1,4 @@
-import type { Prisma } from "../../generated/prisma/client";
+import type { Organization, Prisma } from "../../generated/prisma/client";
 import { activeSessionWhere, principalSchema } from "../auth/session-claims";
 import type { PermissionCode } from "./catalog";
 import { AccessError } from "./errors";
@@ -6,6 +6,7 @@ import { AccessError } from "./errors";
 export type AccessContext = {
   userId: string;
   organizationId: string;
+  organization: Pick<Organization, "name" | "code">;
   permissions: readonly string[];
 };
 
@@ -45,6 +46,7 @@ export async function resolveAccess(
         select: {
           id: true,
           organizationId: true,
+          organization: { select: { name: true, code: true } },
           roles: {
             select: {
               organizationId: true,
@@ -77,6 +79,7 @@ export async function resolveAccess(
   return {
     userId: user.id,
     organizationId: user.organizationId,
+    organization: user.organization,
     permissions: [...permissions],
   };
 }

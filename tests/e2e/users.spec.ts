@@ -10,6 +10,40 @@ test.beforeAll(() => {
     throw new Error("Usa el runner aislado.");
 });
 
+test("el encabezado muestra la organización de la cuenta autenticada", async ({
+  page,
+  browser,
+}, testInfo) => {
+  const header = page.getByRole("banner");
+  await page.goto("/dashboard");
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(
+    header.getByText("Organización E2E", { exact: false }),
+  ).toHaveCount(0);
+  await login(page, `admin-${testInfo.project.name}@example.test`);
+  await expect(
+    header.getByTitle("Organización E2E", { exact: true }),
+  ).toBeVisible();
+
+  const context = await browser.newContext({ viewport: page.viewportSize() });
+  try {
+    const other = await context.newPage();
+    const otherHeader = other.getByRole("banner");
+    await login(other, "foreign@example.test");
+    await expect(
+      otherHeader.getByTitle("Otra organización E2E", { exact: true }),
+    ).toBeVisible();
+    await expect(
+      otherHeader.getByTitle("Organización E2E", { exact: true }),
+    ).toHaveCount(0);
+    await expect(
+      header.getByTitle("Organización E2E", { exact: true }),
+    ).toBeVisible();
+  } finally {
+    await context.close();
+  }
+});
+
 test("roles personalizados conceden y retiran acceso a una cuenta", async ({
   page,
   browser,

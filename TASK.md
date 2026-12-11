@@ -14,7 +14,7 @@ Seguimiento del roadmap de [SPEC.md](SPEC.md), sección 48. Conserva los identif
 
 La carpeta `plans/` contiene los planes de estas tareas. Cuando se solicite planificar una tarea, crea su archivo con el formato `plans/Bxx-nombre-descriptivo.md` y enlázalo desde la entrada correspondiente.
 
-Un plan describe alcance, pasos, dependencias, decisiones y verificación de su tarea. El desarrollo local está documentado hasta B08. El aprovisionamiento remoto de B03 se difiere. La siguiente tarea es B09.
+Un plan describe alcance, pasos, dependencias, decisiones y verificación de su tarea. El desarrollo local está documentado hasta B09. El aprovisionamiento remoto de B03 se difiere. La siguiente tarea es B10.
 
 ## Tareas completadas
 
@@ -94,13 +94,15 @@ Un plan describe alcance, pasos, dependencias, decisiones y verificación de su 
 
   Verificado el 2026-12-07. Usuarios y roles usan las mismas comprobaciones de sesión y permisos en el servidor. Las mutaciones vuelven a autorizar al actor tras tomar el bloqueo de su organización. El proxy cubre el catálogo de roles. Pasaron lint, tipos, formato, build, 18 pruebas unitarias, 17 de integración en serie y 16 de Playwright. Las dos omisiones de autenticación de móvil y tableta están previstas por configuración y ese caso se ejecutó en escritorio. Matriz de permisos y prueba manual en [README.md](README.md#servicio-de-permisos-b08).
 
-## Roadmap pendiente
-
-- [ ] **B09 — Organización**
+- [x] **B09 — Organización**
 
   Alcance: Modelo Organization. Organización inicial. Contexto de organización.
 
   Aceptación: Datos principales asociados a `organizationId`.
+
+  Verificado el 2026-12-07. Se reutilizan el modelo `Organization` y el seed `BITACORA_DEMO`, activo en desarrollo local. El contexto de la sesión proporciona el UUID, nombre y código de la organización de la cuenta. El encabezado muestra su nombre, y usuarios y roles se acotan por `organizationId`. Pasaron lint, tipos, formato, build, validación de Prisma, 18 pruebas unitarias, 17 de integración y 19 de Playwright. Playwright comprobó el encabezado con dos organizaciones en móvil, tableta y escritorio. Dos repeticiones de autenticación se omiten por configuración. Prueba manual en [README.md](README.md#organización-activa-b09).
+
+## Roadmap pendiente
 
 - [ ] **B10 — Centros**
 

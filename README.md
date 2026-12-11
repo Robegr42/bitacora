@@ -403,3 +403,18 @@ que solo tenga `user.view`. Debe poder consultar `/users`, y las rutas
 en otra ventana, concede y luego retira `role.view` mediante B07. Recarga
 `/roles` en la sesión de prueba después de cada cambio y verifica que el acceso
 refleja el permiso vigente.
+
+## Organización activa (B09)
+
+El seed local prepara `BITACORA_DEMO`. La organización activa es la que está
+asociada a la cuenta autenticada en PostgreSQL. El contexto de acceso expone
+su UUID como `organizationId` y su nombre y código en `organization`. Las
+consultas y escrituras de usuarios y roles usan ese UUID para acotar los datos.
+Si la organización está inactiva, se deniega el acceso al panel.
+
+Para comprobarlo en local, inicia sesión con la cuenta preparada por
+`npm run auth:setup-dev`. El encabezado debe mostrar **Organización de desarrollo**
+si conservas el nombre inicial del seed. Abre **Usuarios** o **Roles** para
+comprobar que se mantiene el mismo contexto al navegar. Si el entorno de pruebas
+dispone de una cuenta en una segunda organización, abre una sesión privada con
+esa cuenta y verifica que el encabezado muestra la organización que le corresponde.

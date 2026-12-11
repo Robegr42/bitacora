@@ -26,7 +26,10 @@ export default async function DashboardLayout({
         <AppSidebar permissions={context.permissions} />
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
-        <AppHeader permissions={context.permissions} />
+        <AppHeader
+          organizationName={context.organization.name}
+          permissions={context.permissions}
+        />
         <main
           id="contenido"
           tabIndex={-1}
