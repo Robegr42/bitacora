@@ -39,7 +39,9 @@ export function getAuthOptions(
     callbacks: {
       async jwt({ token, user }) {
         if (user) {
-          const session = await service().openSession(user.id);
+          if (typeof user.version !== "number")
+            throw new Error("AuthenticationUnavailable");
+          const session = await service().openSession(user.id, user.version);
           token.sessionId = session.id;
           token.sub = user.id;
         }

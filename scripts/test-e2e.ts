@@ -4,6 +4,8 @@ import { spawn } from "node:child_process";
 import { access } from "node:fs/promises";
 import { isolatedDatabase } from "../tests/helpers/postgres";
 import { hashPassword } from "../src/modules/auth/services/password";
+import { grantUsersAdministrator } from "../prisma/user-permissions";
+import { seedSystemRoles } from "../prisma/role-seed";
 
 async function main() {
   await access(".next/BUILD_ID");
@@ -14,6 +16,9 @@ async function main() {
       data: { name: "Organización E2E", code: "E2E" },
     });
     const hash = await hashPassword(password);
+    await fixture.database.$transaction((tx) =>
+      seedSystemRoles(tx, organization.id),
+    );
     const foreignOrganization = await fixture.database.organization.create({
       data: { name: "Otra organización E2E", code: "FOREIGN_E2E" },
     });
@@ -32,6 +37,48 @@ async function main() {
           name: "Cuenta E2E",
           email: `${project}@example.test`,
           credential: { create: { passwordHash: hash } },
+        },
+      });
+      const admin = await fixture.database.user.create({
+        data: {
+          organizationId: organization.id,
+          name: `Administrador ${project}`,
+          email: `admin-${project}@example.test`,
+          credential: { create: { passwordHash: hash } },
+        },
+      });
+      await grantUsersAdministrator(fixture.database, admin.id);
+      const viewer = await fixture.database.user.create({
+        data: {
+          organizationId: organization.id,
+          name: `Consulta ${project}`,
+          email: `viewer-${project}@example.test`,
+          credential: { create: { passwordHash: hash } },
+        },
+      });
+      const permission = await fixture.database.permission.findUniqueOrThrow({
+        where: { code: "user.view" },
+      });
+      const role = await fixture.database.role.upsert({
+        where: {
+          organizationId_code: {
+            organizationId: organization.id,
+            code: "USER_DIRECTORY_VIEWER",
+          },
+        },
+        update: {},
+        create: {
+          organizationId: organization.id,
+          code: "USER_DIRECTORY_VIEWER",
+          name: "Consulta de usuarios",
+          permissions: { create: { permissionId: permission.id } },
+        },
+      });
+      await fixture.database.userRole.create({
+        data: {
+          organizationId: organization.id,
+          userId: viewer.id,
+          roleId: role.id,
         },
       });
     }

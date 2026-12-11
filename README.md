@@ -303,3 +303,46 @@ Antes de exponer el servicio a Internet quedan pendientes el despliegue seguro y
 el hardening de B55: límites adicionales en el perímetro y política de limpieza
 de registros técnicos de sesiones e intentos. Registro público, recuperación de
 contraseña, SSO y gestión de cuentas no forman parte de B05.
+
+## Gestión de usuarios (B06)
+
+Para un entorno nuevo, completa primero la preparación de PostgreSQL y
+autenticación de B05. Con PostgreSQL en ejecución, aplica las migraciones y
+habilita la cuenta local como administradora de usuarios.
+
+```sh
+npm run db:migrate
+npm run users:setup-dev
+npm run dev
+```
+
+`users:setup-dev` usa la cuenta guardada en `.bitacora-dev-auth.json`, le asigna
+el rol `ADMIN` en `BITACORA_DEMO` y habilita en `bitacora_app` la lectura de RBAC
+y los cambios autorizados en usuarios, roles y asignaciones. Si ya preparaste la cuenta de B05, puedes pasar
+directamente a estos comandos.
+
+1. Inicia sesión con el administrador local. Abre **Usuarios** en el menú y
+   comprueba que puedes buscar por nombre o correo y filtrar por estado.
+2. Crea un usuario de prueba, abre su ficha y edita su nombre o correo. Busca
+   un término que no coincida para comprobar el estado vacío.
+3. Desactiva el usuario y comprueba que aparece al filtrar por **Inactivos**.
+   Reactívalo desde su ficha y verifica que vuelve a **Activos**.
+4. Para comprobar el acceso de esa cuenta, habilita su credencial mientras esté
+   activa. Usa un correo de prueba propio en lugar del que aparece en el ejemplo.
+
+   ```sh
+   npm run auth:provision-dev-user -- prueba@example.test
+   ```
+
+   Introduce una contraseña de prueba de 12 a 256 caracteres por stdin y
+   termina la entrada con `Ctrl+D`. La terminal puede mostrar lo que escribes.
+   Inicia sesión con esa cuenta en una ventana privada y abre `/users`.
+   Debe aparecer una denegación de acceso. Desactiva la cuenta desde la sesión
+   administrativa y comprueba que la ventana privada vuelve a pedir el login al
+   cargar el panel, incluso después de reactivar la cuenta.
+
+El alta en la interfaz crea el usuario. La credencial se habilita por separado
+con el comando de desarrollo. Cambiar el correo o desactivar una cuenta revoca
+sus sesiones en la misma transacción. La reactivación requiere un nuevo login.
+El servidor verifica `user.view` para consultar y `user.manage` para guardar
+cambios, siempre dentro de la organización de la sesión.

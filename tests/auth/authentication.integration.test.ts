@@ -43,7 +43,7 @@ it("autentica una identidad real y rechaza credenciales incorrectas o inexistent
   expect(await service.authenticate({ email: "invalid", password })).toBeNull();
   expect(
     await service.authenticate({ email: " LOGIN@EXAMPLE.TEST ", password }),
-  ).toEqual({ id: userId, name: "Usuario de prueba", email });
+  ).toEqual({ id: userId, name: "Usuario de prueba", email, version: 0 });
 });
 
 it("rechaza sesión ausente, inventada, vencida, revocada y de otro usuario", async () => {

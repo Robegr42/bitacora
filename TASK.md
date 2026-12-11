@@ -14,7 +14,7 @@ Seguimiento del roadmap de [SPEC.md](SPEC.md), sección 48. Conserva los identif
 
 La carpeta `plans/` contiene los planes de estas tareas. Cuando se solicite planificar una tarea, crea su archivo con el formato `plans/Bxx-nombre-descriptivo.md` y enlázalo desde la entrada correspondiente.
 
-Un plan describe alcance, pasos, dependencias, decisiones y verificación de su tarea. El desarrollo local está documentado hasta B05. El aprovisionamiento remoto de B03 se difiere. La siguiente tarea es B06.
+Un plan describe alcance, pasos, dependencias, decisiones y verificación de su tarea. El desarrollo local está documentado hasta B06. El aprovisionamiento remoto de B03 se difiere. La siguiente tarea es B07.
 
 ## Tareas completadas
 
@@ -68,13 +68,17 @@ Un plan describe alcance, pasos, dependencias, decisiones y verificación de su 
 
   Verificado el 2026-11-27: NextAuth 4.24.15 estable, Argon2id, React Hook Form/Zod, login responsive y logout con revocación persistida. Proxy verifica JWT; layout y página verifican en servidor sesión, vencimiento y estado actual de usuario y organización. `User` mínimo, credenciales, sesiones y límite atómico de intentos se añaden mediante migración transaccional; CRUD y RBAC siguen pendientes. Cuenta real local generada sin contraseña versionada y verificada con el rol PostgreSQL restringido `bitacora_app`; preparación repetida sin sobrescribir credenciales, `.env.local` conservado salvo las variables necesarias. Instalación limpia, lint, typecheck, formato, nueve pruebas Vitest, cinco pruebas B03, seis pruebas de integración PostgreSQL y build sin credenciales correctos. Diez casos Playwright pasan a 360, 768 y 1280 px; dos duplicados del fallo de persistencia se omiten intencionalmente porque se ejecuta en escritorio. Se verificaron CSRF, cookies manipuladas/vencidas, replay tras logout, revocación fallida y recuperación. Capturas revisadas y `npm audit` sin vulnerabilidades. Credenciales locales en `.bitacora-dev-auth.json`, ignorado por Git; uso y límites en [README.md](README.md).
 
-## Roadmap pendiente
+- [x] **B06 — Users**
 
-- [ ] **B06 — Users**
+  Plan: [B06 — Users](plans/B06-users.md).
 
   Alcance: Modelo User. CRUD mínimo. Activar/desactivar usuario.
 
   Aceptación: Admin puede ver usuarios.
+
+  Verificado el 2026-12-07. El administrador local puede listar, buscar, crear, editar, desactivar y reactivar cuentas de su organización. La migración añade los modelos de RBAC y se asignan `user.view` y `user.manage` mediante un comando local. Pasaron lint, tipos, formato, build, validación de Prisma, 18 pruebas unitarias, 15 de integración en serie y 13 de Playwright. Dos casos de autenticación se omiten por configuración en móvil y tableta. La preparación y prueba manual están en [README.md](README.md#gestión-de-usuarios-b06).
+
+## Roadmap pendiente
 
 - [ ] **B07 — Roles y permisos**
 

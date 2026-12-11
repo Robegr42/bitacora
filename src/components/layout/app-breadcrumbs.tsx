@@ -11,8 +11,13 @@ import {
 
 export function AppBreadcrumbs() {
   const pathname = usePathname();
-  const labels: Record<string, string> = {};
-  const label = labels[pathname] ?? "Dashboard";
+  const labels: Record<string, string> = {
+    "/users": "Usuarios",
+    "/users/new": "Crear usuario",
+  };
+  let label = labels[pathname] ?? "Dashboard";
+  if (pathname.startsWith("/users/") && pathname !== "/users/new")
+    label = "Detalle de usuario";
   return (
     <Breadcrumb aria-label="Ruta de navegación">
       <BreadcrumbList>

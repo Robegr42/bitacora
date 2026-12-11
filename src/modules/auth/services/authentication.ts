@@ -36,6 +36,7 @@ export function authenticationService(database: PrismaClient) {
           name: true,
           email: true,
           status: true,
+          version: true,
           organization: { select: { status: true } },
           credential: { select: { passwordHash: true } },
         },
@@ -54,10 +55,11 @@ export function authenticationService(database: PrismaClient) {
         id: user.id,
         name: user.name,
         email: user.email,
+        version: user.version,
       };
     },
 
-    async openSession(userId: string) {
+    async openSession(userId: string, expectedVersion?: number) {
       return database.$transaction(async (tx) => {
         const initial = await tx.user.findUniqueOrThrow({
           where: { id: userId },
@@ -70,6 +72,9 @@ export function authenticationService(database: PrismaClient) {
             organizationId: initial.organizationId,
             status: "ACTIVE",
             organization: { status: "ACTIVE" },
+            ...(expectedVersion !== undefined
+              ? { version: expectedVersion }
+              : {}),
           },
           select: { id: true },
         });

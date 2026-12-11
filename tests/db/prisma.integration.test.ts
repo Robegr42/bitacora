@@ -7,6 +7,10 @@ import { expect, it } from "vitest";
 import { PrismaClient } from "../../src/generated/prisma/client";
 import { databasePoolConfig, databaseUrl } from "../../src/db/connection";
 import { assertDevelopmentSeed, seedDevelopment } from "../../prisma/seed-data";
+import {
+  permissionDescriptions,
+  systemRoles,
+} from "../../src/modules/permissions/catalog";
 
 it("reproduce migraciones, restricciones y seed en PostgreSQL aislado", async () => {
   assertDevelopmentSeed();
@@ -72,6 +76,28 @@ it("reproduce migraciones, restricciones y seed en PostgreSQL aislado", async ()
     });
     await seedDevelopment(database);
     expect(await database.organization.count()).toBe(1);
+    expect(await database.permission.count()).toBe(
+      Object.keys(permissionDescriptions).length,
+    );
+    const roles = await database.role.findMany({
+      where: { organizationId: original.id },
+      select: {
+        code: true,
+        isSystem: true,
+        permissions: { select: { permission: { select: { code: true } } } },
+      },
+    });
+    expect(roles.map(({ code }) => code).sort()).toEqual(
+      Object.keys(systemRoles).sort(),
+    );
+    for (const [code, preset] of Object.entries(systemRoles)) {
+      const persisted = roles.find((role) => role.code === code)!;
+      expect(persisted.isSystem).toBe(true);
+      expect(
+        persisted.permissions.map(({ permission }) => permission.code).sort(),
+      ).toEqual([...preset.permissions].sort());
+    }
+    expect(await database.userRole.count()).toBe(0);
     expect(
       await database.organization.findUniqueOrThrow({
         where: { code: "BITACORA_DEMO" },

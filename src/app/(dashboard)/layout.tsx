@@ -1,8 +1,7 @@
 import type { ReactNode } from "react";
 import { AppHeader } from "@/components/layout/app-header";
 import { AppSidebar } from "@/components/layout/app-sidebar";
-import { currentIdentity } from "@/auth/session";
-import { redirect } from "next/navigation";
+import { requireAccess } from "@/auth/access";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +10,7 @@ export default async function DashboardLayout({
 }: {
   children: ReactNode;
 }) {
-  if (!(await currentIdentity())) redirect("/login");
+  const context = await requireAccess();
   return (
     <div className="flex min-h-svh bg-muted/40">
       <a
@@ -24,10 +23,10 @@ export default async function DashboardLayout({
         aria-label="Panel lateral"
         className="sticky top-0 hidden h-svh w-64 shrink-0 lg:block"
       >
-        <AppSidebar permissions={[]} />
+        <AppSidebar permissions={context.permissions} />
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
-        <AppHeader permissions={[]} />
+        <AppHeader permissions={context.permissions} />
         <main
           id="contenido"
           tabIndex={-1}

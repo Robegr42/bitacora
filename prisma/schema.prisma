@@ -20,6 +20,7 @@ model Organization {
   createdAt DateTime           @default(now()) @db.Timestamptz(3)
   updatedAt DateTime           @default(now()) @updatedAt @db.Timestamptz(3)
   users     User[]
+  roles     Role[]
 }
 
 enum UserStatus {
@@ -38,8 +39,52 @@ model User {
   updatedAt      DateTime            @default(now()) @updatedAt @db.Timestamptz(3)
   credential     PasswordCredential?
   sessions       AuthSession[]
+  roles          UserRole[]
+  version        Int                 @default(0)
 
+  @@unique([organizationId, id])
   @@index([organizationId])
+}
+
+model Role {
+  id             String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String           @db.Uuid
+  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  code           String
+  name           String
+  isSystem       Boolean          @default(false)
+  permissions    RolePermission[]
+  users          UserRole[]
+
+  @@unique([organizationId, code])
+  @@unique([organizationId, id])
+}
+
+model Permission {
+  id          String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code        String           @unique
+  description String
+  roles       RolePermission[]
+}
+
+model RolePermission {
+  roleId       String     @db.Uuid
+  permissionId String     @db.Uuid
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Restrict)
+
+  @@id([roleId, permissionId])
+}
+
+model UserRole {
+  organizationId String @db.Uuid
+  userId         String @db.Uuid
+  roleId         String @db.Uuid
+  user           User   @relation(fields: [organizationId, userId], references: [organizationId, id], onDelete: Restrict)
+  role           Role   @relation(fields: [organizationId, roleId], references: [organizationId, id], onDelete: Restrict)
+
+  @@id([userId, roleId])
+  @@index([organizationId, roleId])
 }
 
 model PasswordCredential {

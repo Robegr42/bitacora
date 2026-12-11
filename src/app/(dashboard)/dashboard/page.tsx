@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { requireAccess } from "@/auth/access";
 import {
   ArrowLeftRight,
   ClipboardCheck,
@@ -28,7 +29,8 @@ const upcoming = [
   },
 ];
 
-export default function DashboardPage() {
+export default async function DashboardPage() {
+  await requireAccess();
   return (
     <div className="space-y-8">
       <div>

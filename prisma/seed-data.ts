@@ -1,4 +1,5 @@
 import type { PrismaClient } from "../src/generated/prisma/client";
+import { seedSystemRoles } from "./role-seed";
 
 export function assertDevelopmentSeed(
   environment: Readonly<Record<string, string | undefined>> = process.env,
@@ -15,10 +16,11 @@ export function assertDevelopmentSeed(
 
 export async function seedDevelopment(database: PrismaClient): Promise<void> {
   await database.$transaction(async (tx) => {
-    await tx.organization.upsert({
+    const organization = await tx.organization.upsert({
       where: { code: "BITACORA_DEMO" },
       update: {},
       create: { code: "BITACORA_DEMO", name: "Organización de desarrollo" },
     });
+    await seedSystemRoles(tx, organization.id);
   });
 }
