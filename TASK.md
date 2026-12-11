@@ -14,7 +14,7 @@ Seguimiento del roadmap de [SPEC.md](SPEC.md), sección 48. Conserva los identif
 
 La carpeta `plans/` contiene los planes de estas tareas. Cuando se solicite planificar una tarea, crea su archivo con el formato `plans/Bxx-nombre-descriptivo.md` y enlázalo desde la entrada correspondiente.
 
-Un plan describe alcance, pasos, dependencias, decisiones y verificación de su tarea. El desarrollo local está documentado hasta B06. El aprovisionamiento remoto de B03 se difiere. La siguiente tarea es B07.
+Un plan describe alcance, pasos, dependencias, decisiones y verificación de su tarea. El desarrollo local está documentado hasta B07. El aprovisionamiento remoto de B03 se difiere. La siguiente tarea es B08.
 
 ## Tareas completadas
 
@@ -78,13 +78,15 @@ Un plan describe alcance, pasos, dependencias, decisiones y verificación de su 
 
   Verificado el 2026-12-07. El administrador local puede listar, buscar, crear, editar, desactivar y reactivar cuentas de su organización. La migración añade los modelos de RBAC y se asignan `user.view` y `user.manage` mediante un comando local. Pasaron lint, tipos, formato, build, validación de Prisma, 18 pruebas unitarias, 15 de integración en serie y 13 de Playwright. Dos casos de autenticación se omiten por configuración en móvil y tableta. La preparación y prueba manual están en [README.md](README.md#gestión-de-usuarios-b06).
 
-## Roadmap pendiente
-
-- [ ] **B07 — Roles y permisos**
+- [x] **B07 — Roles y permisos**
 
   Alcance: Role. Permission. UserRole. RolePermission. Seed de permisos.
 
   Aceptación: Permisos persistidos y asignables.
+
+  Verificado el 2026-12-07. El seed idempotente incorpora cinco roles de sistema y 25 permisos. Desde `/roles` se crean roles personalizados y se añaden o retiran permisos. Desde la ficha de usuario se asignan o retiran roles dentro de su organización. El servidor limita la delegación a los permisos vigentes del actor y conserva el acceso administrativo bajo concurrencia. La cuarta migración está aplicada en PostgreSQL local. Pasaron lint, tipos, formato, build, validación de Prisma, 18 pruebas unitarias, 16 de integración en serie y 16 de Playwright. Playwright cubrió la asignación y retirada de acceso en móvil, tableta y escritorio. Las dos omisiones corresponden al escenario de autenticación de B05 que se ejecuta en escritorio. Preparación y prueba manual en [README.md](README.md#roles-y-permisos-b07).
+
+## Roadmap pendiente
 
 - [ ] **B08 — Servicio de permisos**
 

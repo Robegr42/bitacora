@@ -22,14 +22,19 @@ export async function seedSystemRoles(
   });
   const catalog = await tx.permission.findMany();
   for (const code of codes) {
-    const { permissions, name } = systemRoles[code];
+    const { permissions, ...data } = systemRoles[code];
     const role = await tx.role.upsert({
       where: { organizationId_code: { organizationId, code } },
       update: {},
-      create: { name, organizationId, code, isSystem: true },
+      create: { ...data, organizationId, code, isSystem: true },
     });
     if (!role.isSystem)
       throw new Error("Un rol personalizado usa un código reservado.");
+    if (role.description === null)
+      await tx.role.update({
+        where: { id: role.id },
+        data: { description: data.description },
+      });
     const desired = new Set<string>(permissions);
     await tx.rolePermission.createMany({
       data: catalog

@@ -31,6 +31,7 @@ async function main() {
       'GRANT SELECT ON "Role", "Permission", "RolePermission", "UserRole" TO bitacora_app',
     );
     await admin.query('GRANT INSERT, UPDATE ON "User" TO bitacora_app');
+    await admin.query('GRANT INSERT ON "Role" TO bitacora_app');
     await admin.query(
       'GRANT INSERT, DELETE ON "RolePermission", "UserRole" TO bitacora_app',
     );

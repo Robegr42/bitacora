@@ -14,6 +14,7 @@ export function AppBreadcrumbs() {
   const labels: Record<string, string> = {
     "/users": "Usuarios",
     "/users/new": "Crear usuario",
+    "/roles": "Roles",
   };
   let label = labels[pathname] ?? "Dashboard";
   if (pathname.startsWith("/users/") && pathname !== "/users/new")

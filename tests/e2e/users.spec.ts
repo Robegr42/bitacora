@@ -10,6 +10,82 @@ test.beforeAll(() => {
     throw new Error("Usa el runner aislado.");
 });
 
+test("roles personalizados conceden y retiran acceso a una cuenta", async ({
+  page,
+  browser,
+}, testInfo) => {
+  const project = testInfo.project.name;
+  const roleName = `Consulta de roles ${project}`;
+  await page.goto("/roles");
+  await expect(page).toHaveURL(/\/login$/);
+  await login(page, `admin-${project}@example.test`);
+  await page.goto("/roles");
+  await expect(
+    page.getByRole("heading", { name: "Roles y permisos" }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Gestor de activos", { exact: false }),
+  ).toBeVisible();
+  await page.getByLabel("Nombre del rol").fill(roleName);
+  await page.getByRole("button", { name: "Crear rol" }).click();
+  const role = page.locator("details").filter({ hasText: roleName });
+  await role.locator("summary").click();
+  await role
+    .getByLabel("Permiso")
+    .selectOption({ label: "Consultar roles y permisos" });
+  await role.getByRole("button", { name: "Añadir permiso" }).click();
+  await expect(role.getByText("role.view", { exact: true })).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  await page.goto("/users");
+  await page.getByLabel("Buscar por nombre o correo").fill(`viewer-${project}`);
+  await page.getByRole("button", { name: "Filtrar", exact: true }).click();
+  await page
+    .getByRole("link", { name: `Ver usuario Consulta ${project}`, exact: true })
+    .click();
+  const assign = page.getByRole("button", {
+    name: `Asignar ${roleName}`,
+    exact: true,
+  });
+  const remove = page.getByRole("button", {
+    name: `Retirar ${roleName}`,
+    exact: true,
+  });
+  const context = await browser.newContext({ viewport: page.viewportSize() });
+  try {
+    const recipient = await context.newPage();
+    await login(recipient, `viewer-${project}@example.test`);
+    const rolesLink = recipient.locator('a[href="/roles"]');
+    await expect(rolesLink).toHaveCount(0);
+    await recipient.goto("/roles");
+    await expect(
+      recipient.getByRole("heading", { name: "Acceso restringido" }),
+    ).toBeVisible();
+
+    await assign.click();
+    await expect(remove).toBeVisible();
+    await recipient.goto("/roles");
+    await expect(
+      recipient.getByRole("heading", { name: "Roles y permisos" }),
+    ).toBeVisible();
+    await expect(
+      recipient.getByRole("button", { name: "Crear rol" }),
+    ).toHaveCount(0);
+    await remove.click();
+    await expect(assign).toBeVisible();
+    await recipient.reload();
+    await expect(
+      recipient.getByRole("heading", { name: "Acceso restringido" }),
+    ).toBeVisible();
+    await expect(rolesLink).toHaveCount(0);
+  } finally {
+    await context.close();
+  }
+});
+
 test("admin crea, edita y cambia estado; permisos protegen acciones y organizaciones", async ({
   page,
   browser,

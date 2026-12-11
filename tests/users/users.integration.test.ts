@@ -6,6 +6,7 @@ import { usersService } from "../../src/modules/users/services/users";
 import { authenticationService } from "../../src/modules/auth/services/authentication";
 import { hashPassword } from "../../src/modules/auth/services/password";
 import type { Principal } from "../../src/modules/auth/session-claims";
+import { rolesService } from "../../src/modules/roles/service";
 
 let fixture: Awaited<ReturnType<typeof isolatedDatabase>>;
 let service: ReturnType<typeof usersService>;
@@ -359,6 +360,163 @@ it("bloquea autodesactivación y conserva un administrador bajo concurrencia", a
   expect(
     await fixture.database.user.count({
       where: { organizationId: org.id, status: "ACTIVE" },
+    }),
+  ).toBe(1);
+});
+
+it("persiste permisos y asignaciones de roles, limita la delegación y aísla organizaciones", async () => {
+  const db = fixture.database;
+  const roles = rolesService(db);
+  await expect(roles.catalog(viewer)).rejects.toHaveProperty(
+    "code",
+    "FORBIDDEN",
+  );
+  await expect(
+    roles.create(viewer, { name: "Ajeno", description: "" }),
+  ).rejects.toHaveProperty("code", "FORBIDDEN");
+  const custom = await roles.create(admin, {
+    name: "Delegado local",
+    description: "",
+  });
+  const catalog = await roles.catalog(admin);
+  const viewUsers = catalog.permissions.find(
+    ({ code }) => code === "user.view",
+  )!;
+  const viewRoles = catalog.permissions.find(
+    ({ code }) => code === "role.view",
+  )!;
+  const manageRoles = catalog.permissions.find(
+    ({ code }) => code === "role.manage",
+  )!;
+  const manageUsers = catalog.permissions.find(
+    ({ code }) => code === "user.manage",
+  )!;
+  const adminRole = catalog.roles.find(({ code }) => code === "ADMIN")!;
+  for (const permission of [viewUsers, viewRoles, manageRoles]) {
+    const change = {
+      roleId: custom.id,
+      permissionId: permission.id,
+      assigned: true,
+    };
+    await roles.setPermission(admin, change);
+    await roles.setPermission(admin, change);
+  }
+  expect(await db.rolePermission.count({ where: { roleId: custom.id } })).toBe(
+    3,
+  );
+  const assignment = { userId: plain.sub, roleId: custom.id, assigned: true };
+  await roles.setUserRole(admin, assignment);
+  await roles.setUserRole(admin, assignment);
+  expect(
+    await db.userRole.count({
+      where: { userId: plain.sub, roleId: custom.id },
+    }),
+  ).toBe(1);
+  expect(
+    (await roles.catalog(plain)).roles.some(({ id }) => id === custom.id),
+  ).toBe(true);
+  expect((await service.list(plain, {})).total).toBeGreaterThan(0);
+
+  for (const change of [
+    () =>
+      roles.setPermission(plain, {
+        roleId: custom.id,
+        permissionId: manageUsers.id,
+        assigned: true,
+      }),
+    () =>
+      roles.setPermission(admin, {
+        roleId: adminRole.id,
+        permissionId: manageRoles.id,
+        assigned: false,
+      }),
+    () => roles.setUserRole(plain, { ...assignment, roleId: adminRole.id }),
+    () => roles.setUserRole(admin, { ...assignment, userId: foreignId }),
+  ])
+    await expect(change()).rejects.toHaveProperty("code", "FORBIDDEN");
+  await expect(
+    roles.setUserRole(admin, {
+      ...assignment,
+      organizationId: foreignOrganizationId,
+    }),
+  ).rejects.toHaveProperty("code", "INVALID_INPUT");
+  const foreignRole = await db.role.findFirstOrThrow({
+    where: { organizationId: foreignOrganizationId },
+  });
+  await expect(
+    roles.setPermission(admin, {
+      roleId: foreignRole.id,
+      permissionId: viewUsers.id,
+      assigned: true,
+    }),
+  ).rejects.toHaveProperty("code", "FORBIDDEN");
+  expect(
+    (await roles.catalog(admin)).roles.some(({ id }) => id === foreignRole.id),
+  ).toBe(false);
+  expect(
+    (await roles.catalog(admin, { roleQuery: "delegado local" })).roles.map(
+      ({ id }) => id,
+    ),
+  ).toEqual([custom.id]);
+  await roles.setPermission(admin, {
+    roleId: custom.id,
+    permissionId: viewRoles.id,
+    assigned: false,
+  });
+  await expect(roles.catalog(plain)).rejects.toHaveProperty(
+    "code",
+    "FORBIDDEN",
+  );
+
+  await roles.setUserRole(admin, { ...assignment, assigned: false });
+  await expect(service.list(plain, {})).rejects.toHaveProperty(
+    "code",
+    "FORBIDDEN",
+  );
+  const emptyAccount = await service.create(admin, {
+    name: "Sin acceso",
+    email: "no-role-login@example.test",
+  });
+  await roles.setUserRole(admin, {
+    roleId: adminRole.id,
+    userId: emptyAccount.id,
+    assigned: true,
+  });
+  await expect(
+    roles.setUserRole(admin, {
+      roleId: adminRole.id,
+      userId: admin.sub,
+      assigned: false,
+    }),
+  ).rejects.toHaveProperty("code", "LAST_ROLE_MANAGER");
+  expect((await roles.catalog(admin)).manage).toBe(true);
+
+  await roles.setUserRole(admin, {
+    roleId: adminRole.id,
+    userId: plain.sub,
+    assigned: true,
+  });
+  const removals = await Promise.allSettled([
+    roles.setUserRole(admin, {
+      roleId: adminRole.id,
+      userId: plain.sub,
+      assigned: false,
+    }),
+    roles.setUserRole(plain, {
+      roleId: adminRole.id,
+      userId: admin.sub,
+      assigned: false,
+    }),
+  ]);
+  expect(removals.filter(({ status }) => status === "fulfilled")).toHaveLength(
+    1,
+  );
+  expect(
+    await db.userRole.count({
+      where: {
+        roleId: adminRole.id,
+        user: { status: "ACTIVE", credential: { isNot: null } },
+      },
     }),
   ).toBe(1);
 });

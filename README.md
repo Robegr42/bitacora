@@ -346,3 +346,33 @@ con el comando de desarrollo. Cambiar el correo o desactivar una cuenta revoca
 sus sesiones en la misma transacción. La reactivación requiere un nuevo login.
 El servidor verifica `user.view` para consultar y `user.manage` para guardar
 cambios, siempre dentro de la organización de la sesión.
+
+## Roles y permisos (B07)
+
+Con PostgreSQL local activo y la cuenta de B05 preparada, aplica la migración y
+completa el catálogo y los privilegios del administrador.
+
+```sh
+npm run db:migrate
+npm run db:seed
+npm run users:setup-dev
+npm run dev
+```
+
+1. Inicia sesión como administrador y abre **Roles**. El seed incluye
+   Administrador, Gestor de activos, Aprobador, Auditor y Consulta. Sus
+   permisos se definen al preparar la organización.
+2. Crea un rol personalizado, abre su ficha y añade **Consultar roles y
+   permisos**. Comprueba que `role.view` aparece en su lista.
+3. Abre la ficha de una cuenta de prueba en **Usuarios**, busca el rol en
+   **Roles de la cuenta** y asígnalo. En otra sesión, abre `/roles` con esa
+   cuenta y comprueba que puede consultar el catálogo.
+4. Retira el rol y recarga `/roles` en la sesión de prueba. Debe aparecer
+   **Acceso restringido** si ningún otro rol concede el permiso.
+
+El servidor resuelve los permisos vigentes en cada consulta y mutación. Un
+gestor puede delegar únicamente permisos que ya tiene. Los cambios de roles
+y de estado de usuarios se serializan por organización para conservar una cuenta
+administradora activa y con credencial cuando se retira acceso. Las asignaciones
+de B07 cubren toda la organización. El alcance por ubicación se incorporará
+cuando exista el modelo de ubicaciones y se pueda verificar en servidor.

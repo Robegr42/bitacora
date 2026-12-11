@@ -10,6 +10,7 @@ import { AccessError } from "@/modules/permissions/errors";
 import { UsersAccessError } from "@/modules/users/components/access-error";
 import { UserForm } from "@/modules/users/components/user-form";
 import { UserStatusControl } from "@/modules/users/components/user-status";
+import { UserRoles } from "@/modules/roles/components/user-roles";
 
 export const metadata: Metadata = { title: "Usuario | Bitácora" };
 export default async function UserDetailPage({
@@ -90,6 +91,13 @@ export default async function UserDetailPage({
             self={context?.userId === user.id}
           />
         </section>
+      )}
+      {can(context, "role.manage") && (
+        <UserRoles
+          principal={principal}
+          userId={user.id}
+          query={{ roleQuery: query.roleQuery, rolePage: query.rolePage }}
+        />
       )}
     </div>
   );

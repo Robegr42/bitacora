@@ -30,6 +30,24 @@ async function main() {
         credential: { create: { passwordHash: hash } },
       },
     });
+    await fixture.database.$transaction((tx) =>
+      seedSystemRoles(tx, foreignOrganization.id, ["VIEWER"]),
+    );
+    const foreignReader = await fixture.database.role.findUniqueOrThrow({
+      where: {
+        organizationId_code: {
+          organizationId: foreignOrganization.id,
+          code: "VIEWER",
+        },
+      },
+    });
+    await fixture.database.userRole.create({
+      data: {
+        organizationId: foreignOrganization.id,
+        userId: foreign.id,
+        roleId: foreignReader.id,
+      },
+    });
     for (const project of ["mobile", "tablet", "desktop"]) {
       await fixture.database.user.create({
         data: {

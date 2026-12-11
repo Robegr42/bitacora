@@ -1,0 +1,5 @@
+BEGIN;
+
+ALTER TABLE "Role" ADD COLUMN "description" TEXT;
+
+COMMIT;

@@ -2,7 +2,7 @@ import type { PermissionCode } from "@/modules/permissions/catalog";
 
 type NavigationItem = {
   label: string;
-  href?: "/dashboard" | "/users";
+  href?: "/dashboard" | "/users" | "/roles";
   permission?: PermissionCode;
 };
 type NavigationGroup = { label: string; items: readonly NavigationItem[] };
@@ -41,7 +41,7 @@ export const navigation: readonly NavigationGroup[] = [
     label: "Administración",
     items: [
       { label: "Usuarios", href: "/users", permission: "user.view" },
-      { label: "Roles" },
+      { label: "Roles", href: "/roles", permission: "role.view" },
       { label: "Workflows" },
       { label: "Etiquetas" },
       { label: "Auditoría" },
