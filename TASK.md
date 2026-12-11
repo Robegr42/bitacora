@@ -14,7 +14,7 @@ Seguimiento del roadmap de [SPEC.md](SPEC.md), sección 48. Conserva los identif
 
 La carpeta `plans/` contiene los planes de estas tareas. Cuando se solicite planificar una tarea, crea su archivo con el formato `plans/Bxx-nombre-descriptivo.md` y enlázalo desde la entrada correspondiente.
 
-Un plan describe alcance, pasos, dependencias, decisiones y verificación de su tarea. El desarrollo local está documentado hasta B07. El aprovisionamiento remoto de B03 se difiere. La siguiente tarea es B08.
+Un plan describe alcance, pasos, dependencias, decisiones y verificación de su tarea. El desarrollo local está documentado hasta B08. El aprovisionamiento remoto de B03 se difiere. La siguiente tarea es B09.
 
 ## Tareas completadas
 
@@ -86,13 +86,15 @@ Un plan describe alcance, pasos, dependencias, decisiones y verificación de su 
 
   Verificado el 2026-12-07. El seed idempotente incorpora cinco roles de sistema y 25 permisos. Desde `/roles` se crean roles personalizados y se añaden o retiran permisos. Desde la ficha de usuario se asignan o retiran roles dentro de su organización. El servidor limita la delegación a los permisos vigentes del actor y conserva el acceso administrativo bajo concurrencia. La cuarta migración está aplicada en PostgreSQL local. Pasaron lint, tipos, formato, build, validación de Prisma, 18 pruebas unitarias, 16 de integración en serie y 16 de Playwright. Playwright cubrió la asignación y retirada de acceso en móvil, tableta y escritorio. Las dos omisiones corresponden al escenario de autenticación de B05 que se ejecuta en escritorio. Preparación y prueba manual en [README.md](README.md#roles-y-permisos-b07).
 
-## Roadmap pendiente
-
-- [ ] **B08 — Servicio de permisos**
+- [x] **B08 — Servicio de permisos**
 
   Alcance: Crear: `can(user, permission); assertPermission()`.
 
   Aceptación: Rutas/acciones sensibles validan permisos en servidor.
+
+  Verificado el 2026-12-07. Usuarios y roles usan las mismas comprobaciones de sesión y permisos en el servidor. Las mutaciones vuelven a autorizar al actor tras tomar el bloqueo de su organización. El proxy cubre el catálogo de roles. Pasaron lint, tipos, formato, build, 18 pruebas unitarias, 17 de integración en serie y 16 de Playwright. Las dos omisiones de autenticación de móvil y tableta están previstas por configuración y ese caso se ejecutó en escritorio. Matriz de permisos y prueba manual en [README.md](README.md#servicio-de-permisos-b08).
+
+## Roadmap pendiente
 
 - [ ] **B09 — Organización**
 

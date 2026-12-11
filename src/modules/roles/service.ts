@@ -9,7 +9,7 @@ import {
 import type { Principal } from "../auth/session-claims";
 import { AccessError } from "../permissions/errors";
 import {
-  lockOrganizationAccess,
+  authorizeOrganizationMutation,
   hasActiveManager,
 } from "../permissions/organization-access";
 import { UserManagementError } from "../users/services/errors";
@@ -41,11 +41,11 @@ export function rolesService(database: PrismaClient) {
     try {
       return await database.$transaction(
         async (tx) => {
-          const initial = await authorize(tx, principal, "role.manage");
-          await lockOrganizationAccess(tx, initial.organizationId);
-          const context = await authorize(tx, principal, "role.manage");
-          if (context.organizationId !== initial.organizationId)
-            throw new AccessError("FORBIDDEN");
+          const context = await authorizeOrganizationMutation(
+            tx,
+            principal,
+            "role.manage",
+          );
           const hadUserManager = await hasActiveManager(
             tx,
             context.organizationId,

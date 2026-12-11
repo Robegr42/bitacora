@@ -6,6 +6,7 @@ import { usersService } from "../../src/modules/users/services/users";
 import { authenticationService } from "../../src/modules/auth/services/authentication";
 import { hashPassword } from "../../src/modules/auth/services/password";
 import type { Principal } from "../../src/modules/auth/session-claims";
+import { authorize } from "../../src/modules/permissions/service";
 import { rolesService } from "../../src/modules/roles/service";
 
 let fixture: Awaited<ReturnType<typeof isolatedDatabase>>;
@@ -314,6 +315,52 @@ it("relee estado, permisos y revocación de la sesión para entradas directas", 
     "code",
     "UNAUTHENTICATED",
   );
+});
+
+it("autoriza con la organización y los permisos de la sesión persistida", async () => {
+  const db = fixture.database;
+  const context = await authorize(
+    db,
+    {
+      ...admin,
+      organizationId: foreignOrganizationId,
+      organization: { name: "Segunda", code: "SECOND" },
+      permissions: [],
+    },
+    "user.view",
+    "role.manage",
+  );
+  expect(context).toMatchObject({
+    userId: admin.sub,
+    organizationId,
+    organization: { name: "Primera", code: "FIRST" },
+  });
+  const otherSession = await auth.openSession(foreignAdmin.sub);
+  await expect(
+    authorize(
+      db,
+      { sub: foreignAdmin.sub, sessionId: otherSession.id },
+      "user.view",
+    ),
+  ).resolves.toMatchObject({
+    organizationId: foreignOrganizationId,
+    organization: { name: "Segunda", code: "SECOND" },
+  });
+  await expect(
+    authorize(db, { ...plain, sessionId: admin.sessionId }, "user.view"),
+  ).rejects.toMatchObject({ code: "UNAUTHENTICATED" });
+  await expect(
+    authorize(db, { ...plain, permissions: ["user.manage"] }, "user.manage"),
+  ).rejects.toMatchObject({ code: "FORBIDDEN" });
+
+  const session = await auth.openSession(admin.sub);
+  await db.authSession.update({
+    where: { id: session.id },
+    data: { expiresAt: new Date(Date.now() - 1000) },
+  });
+  await expect(
+    authorize(db, { sub: admin.sub, sessionId: session.id }, "user.view"),
+  ).rejects.toMatchObject({ code: "UNAUTHENTICATED" });
 });
 
 it("bloquea autodesactivación y conserva un administrador bajo concurrencia", async () => {

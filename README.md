@@ -376,3 +376,30 @@ y de estado de usuarios se serializan por organización para conservar una cuent
 administradora activa y con credencial cuando se retira acceso. Las asignaciones
 de B07 cubren toda la organización. El alcance por ubicación se incorporará
 cuando exista el modelo de ubicaciones y se pueda verificar en servidor.
+
+## Servicio de permisos (B08)
+
+`src/modules/permissions/service.ts` contiene `can(context, permission)` y
+`assertPermission(context, permission)`. `authorize()` vuelve a consultar
+la sesión y sus permisos efectivos, verifica los permisos requeridos y devuelve
+la organización autorizada para acotar la consulta. Los servicios de escritura
+de usuarios y roles autentican y autorizan la operación, esperan el bloqueo de
+esa organización y vuelven a comprobar el acceso dentro de la transacción.
+
+| Flujo                                            | Permisos requeridos                 |
+| ------------------------------------------------ | ----------------------------------- |
+| Listar o consultar usuarios                      | `user.view`                         |
+| Crear, editar, activar o desactivar usuarios     | `user.manage`                       |
+| Consultar el catálogo de roles                   | `role.view`                         |
+| Crear roles o cambiar sus permisos               | `role.manage`                       |
+| Consultar, asignar o retirar roles de una cuenta | `user.view` y `role.manage`         |
+| Consultar o seleccionar centros                  | `location.view`                     |
+| Crear o editar centros                           | `location.view` y `location.manage` |
+
+Para probar el acceso, usa una sesión privada. Abre `/users` y `/roles` sin
+sesión para comprobar la redirección al login. Entra con una cuenta de prueba
+que solo tenga `user.view`. Debe poder consultar `/users`, y las rutas
+`/users/new` y `/roles` deben mostrar **Acceso restringido**. Con un administrador
+en otra ventana, concede y luego retira `role.view` mediante B07. Recarga
+`/roles` en la sesión de prueba después de cada cambio y verifica que el acceso
+refleja el permiso vigente.

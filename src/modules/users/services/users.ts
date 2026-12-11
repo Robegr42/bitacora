@@ -10,10 +10,9 @@ import {
 } from "../schemas/user";
 import { userDto, userSelection, usersRepository } from "../repositories/users";
 import { UserManagementError } from "./errors";
-import { AccessError } from "../../permissions/errors";
 import {
   hasActiveManager,
-  lockOrganizationAccess,
+  authorizeOrganizationMutation,
 } from "../../permissions/organization-access";
 
 function parse<T>(schema: z.ZodType<T>, input: unknown): T {
@@ -30,11 +29,11 @@ export function usersService(database: PrismaClient) {
     try {
       return await database.$transaction(
         async (tx) => {
-          const initial = await authorize(tx, principal, "user.manage");
-          await lockOrganizationAccess(tx, initial.organizationId);
-          const context = await authorize(tx, principal, "user.manage");
-          if (context.organizationId !== initial.organizationId)
-            throw new AccessError("FORBIDDEN");
+          const context = await authorizeOrganizationMutation(
+            tx,
+            principal,
+            "user.manage",
+          );
           return work(tx, context);
         },
         { isolationLevel: "ReadCommitted", maxWait: 5000, timeout: 10000 },
