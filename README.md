@@ -129,3 +129,72 @@ archivo al ejecutar Node; no desactives la validación. No combines parámetros
 Ejecuta ambos diagnósticos para verificar cada ruta real. Guarda credenciales en
 `.env.local` ignorado por Git o en el gestor de secretos del entorno; nunca en
 variables `NEXT_PUBLIC_`.
+
+## Prisma y primera migración (B04)
+
+Se fija Prisma **7.10.1** en CLI, cliente y adaptador PostgreSQL. Se mantiene la
+rama estable 7 porque [Prisma 8 sigue siendo candidata](https://www.prisma.io/docs/orm/release-status).
+Se usan el generador `prisma-client` y la configuración correspondientes a
+[ORM 7](https://www.prisma.io/docs/orm/v7/prisma-schema/overview/generators).
+El cliente generado en `src/generated/prisma/` se ignora en Git y se reconstruye
+en `npm ci` mediante `postinstall`; ni la generación ni el build necesitan DB o
+credenciales. `prisma.config.ts` carga el entorno como Next.js y permite generar
+sin `DIRECT_URL`; los comandos que conectan sí la necesitan.
+El paquete declara ESM para que Node.js 24 interprete los módulos TypeScript
+compartidos con los scripts sin detección ambigua del formato.
+
+Con el PostgreSQL de B03 activo y `.env.local` ya configurado:
+
+```sh
+npm run db:generate
+npm run db:validate
+npm run db:migrate
+npm run db:migrate:status
+npm run db:seed
+npm run db:seed
+npm run test:integration
+```
+
+La primera migración crea `Organization` con UUID generado en PostgreSQL, código
+único, nombre, estado `ACTIVE`/`INACTIVE` y timestamps con zona horaria. El SQL
+inicial está envuelto en una transacción. B05 incorpora la identidad y sus tablas
+de autenticación. B06 usa la organización de la sesión para acotar la gestión
+de usuarios y añade sus roles y permisos iniciales.
+
+El seed requiere `APP_ENV=development`, rechaza `NODE_ENV=production` y usa
+`DIRECT_URL`. Crea la organización con código `BITACORA_DEMO` si no existe y
+completa su catálogo de roles y permisos de sistema. Repetirlo conserva el ID,
+nombre, estado y timestamps de la organización. Las cuentas de acceso se preparan
+por separado.
+El [seed de ORM 7](https://www.prisma.io/docs/orm/v7/prisma-migrate/workflows/seeding)
+es explícito: ninguna página, arranque o migración lo ejecuta automáticamente.
+El adaptador posee su pool y `$disconnect()` lo cierra también ante errores.
+
+La integración carga `.env.local` antes de que Vitest active su entorno de test.
+Exige desarrollo y conexión en loopback; crea una DB `bitacora_test_<uuid>` con
+`DIRECT_URL`, aplica dos veces las migraciones y comprueba UUID, unicidad,
+persistencia, timestamps e idempotencia sin sobrescribir ediciones. Al terminar
+elimina solo esa DB. La cuenta local necesita `CREATEDB`, disponible en el
+administrador de B03. No usa `migrate reset`, SQLite ni la DB de desarrollo como
+destino de las pruebas. No requiere una shadow DB: se aplica SQL versionado con
+`migrate deploy`. Si el proceso se interrumpe forzosamente, puede quedar su DB
+temporal; revisa su nombre antes de limpiarla manualmente.
+
+`src/db/client.ts` expone `getDatabase()`, exclusivo del servidor. Crea un único
+cliente al solicitarlo y lo reutiliza entre recargas; importar el módulo no
+conecta. Los futuros repositorios accederán por esta entrada usando
+`DATABASE_URL`. La CLI y el seed usan exclusivamente `DIRECT_URL`, sin fallback.
+Se conserva el TLS verificado de B03 y se configura UTC para las conexiones.
+
+En B04 ambas URLs conservaban el administrador local de B03. B05 incorpora
+`auth:setup-dev` para separar `DATABASE_URL` con un rol restringido y reservar
+`DIRECT_URL` a migraciones y preparación. No copiar las credenciales de ejemplo a
+otros entornos; los permisos de PostgreSQL no sustituyen la autorización de aplicación.
+
+Se aplica un override acotado a `@prisma/config` para usar `effect` 3.22.5 y
+corregir el aviso ReDoS de su versión transitiva original. CLI, generación,
+migración y seed se verifican con ese parche; no se fuerza una versión mayor.
+
+Para crear futuras migraciones, revisar primero el diff del esquema y generar
+SQL con la CLI instalada. Versionar el SQL revisado junto al esquema y aplicarlo
+mediante `npm run db:migrate`; no usar `db push` para sustituir el historial.

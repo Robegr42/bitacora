@@ -8,6 +8,7 @@
     "npm": ">=11 <12"
   },
   "scripts": {
+    "postinstall": "prisma generate",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
@@ -19,7 +20,13 @@
     "db:down": "docker compose --env-file .env.local down",
     "db:check": "node scripts/check-db.mjs",
     "test:db": "node --test scripts/check-db.test.mjs",
-    "test": "vitest run tests/db/connection.test.ts"
+    "test": "vitest run tests/db/connection.test.ts",
+    "test:integration": "node --import tsx --import ./scripts/load-env.ts node_modules/vitest/vitest.mjs run tests/db/prisma.integration.test.ts",
+    "db:generate": "prisma generate",
+    "db:validate": "prisma validate",
+    "db:migrate": "prisma migrate deploy",
+    "db:migrate:status": "prisma migrate status",
+    "db:seed": "prisma db seed"
   },
   "dependencies": {
     "@hookform/resolvers": "7.0.9",

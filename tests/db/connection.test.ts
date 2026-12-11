@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { databasePoolConfig, databaseUrl } from "../../src/db/connection";
+import { assertDevelopmentSeed } from "../../prisma/seed-data";
 
 const local = "postgresql://tester:secret@127.0.0.1:54329/test?sslmode=disable";
 
@@ -45,4 +46,18 @@ describe("configuración de persistencia", () => {
       }
     }
   });
+});
+
+it("el seed solo admite desarrollo explícito", () => {
+  expect(() => assertDevelopmentSeed({ APP_ENV: "development" })).not.toThrow();
+  for (const environment of [
+    {},
+    { APP_ENV: "staging" },
+    { APP_ENV: "production" },
+    { APP_ENV: "development", NODE_ENV: "production" },
+  ]) {
+    expect(() => assertDevelopmentSeed(environment)).toThrow(
+      "requiere APP_ENV=development",
+    );
+  }
 });

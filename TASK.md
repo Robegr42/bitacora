@@ -14,7 +14,7 @@ Seguimiento del roadmap de [SPEC.md](SPEC.md), sección 48. Conserva los identif
 
 La carpeta `plans/` contiene los planes de estas tareas. Cuando se solicite planificar una tarea, crea su archivo con el formato `plans/Bxx-nombre-descriptivo.md` y enlázalo desde la entrada correspondiente.
 
-Un plan describe alcance, pasos, dependencias, decisiones y verificación de su tarea. El desarrollo local está documentado hasta B03. El aprovisionamiento remoto de B03 se difiere. La siguiente tarea es B04.
+Un plan describe alcance, pasos, dependencias, decisiones y verificación de su tarea. El desarrollo local está documentado hasta B04. El aprovisionamiento remoto de B03 se difiere. La siguiente tarea es B05.
 
 ## Tareas completadas
 
@@ -48,13 +48,17 @@ Un plan describe alcance, pasos, dependencias, decisiones y verificación de su 
 
   Adaptación del 2026-11-27: el usuario no dispone de servicios y se prepara PostgreSQL local con Docker Compose, entorno local y diagnóstico Node.js (`SELECT 1`). La conexión remota original permanece pendiente. El usuario inició el servicio Docker con permisos locales; `npm run db:check` y `npm run db:check -- --direct` verificaron la conexión real con resultado correcto. Verificación: lint, typecheck, formato, cinco pruebas `test:db` y build correctos; auditoría de instalación npm sin vulnerabilidades. No hay modelos ni migraciones de B04.
 
-## Roadmap pendiente
+- [x] **B04 — Prisma**
 
-- [ ] **B04 — Prisma**
+  Plan: [B04 — Prisma](plans/B04-prisma.md).
 
   Alcance: Instalar Prisma. Schema inicial. Primera migración. Seed infrastructure.
 
   Aceptación: Migraciones reproducibles. `prisma generate` funciona.
+
+  Verificado el 2026-11-27: Prisma CLI, cliente y adaptador PostgreSQL 7.10.1, cliente exclusivo del servidor e inicialización diferida. Único modelo `Organization` con UUID, código único, estados y timestamps UTC; adelanta solo la tabla mínima de B09 según el plan. Migración SQL transaccional aplicada a desarrollo y reproducida dos veces en una DB temporal independiente. Seed explícito de desarrollo repetido sin duplicar ni sobrescribir datos editados. `npm ci` y build sin credenciales, generación, validación, lint, typecheck, formato, cuatro pruebas Vitest, cinco pruebas B03 e integración PostgreSQL correctos. `npm audit`: cero vulnerabilidades tras el override acotado de `effect`. `.env.local` conservado; separación de variables runtime/administración implementada, pero el rol PostgreSQL restringido sigue pendiente antes de usar datos reales o desplegar. Detalles y prueba manual en [README.md](README.md).
+
+## Roadmap pendiente
 
 - [ ] **B05 — Authentication**
 
