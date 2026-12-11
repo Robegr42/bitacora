@@ -14,7 +14,7 @@ Seguimiento del roadmap de [SPEC.md](SPEC.md), sección 48. Conserva los identif
 
 La carpeta `plans/` contiene los planes de estas tareas. Cuando se solicite planificar una tarea, crea su archivo con el formato `plans/Bxx-nombre-descriptivo.md` y enlázalo desde la entrada correspondiente.
 
-Un plan describe alcance, pasos, dependencias, decisiones y verificación de su tarea. El desarrollo local está documentado hasta B12. El aprovisionamiento remoto de B03 se difiere. La siguiente tarea es B13.
+Un plan describe alcance, pasos, dependencias, decisiones y verificación de su tarea. B01–B13 están completados para desarrollo local. El aprovisionamiento remoto de B03 se difiere. La siguiente tarea es B14.
 
 ## Tareas completadas
 
@@ -130,15 +130,21 @@ Un plan describe alcance, pasos, dependencias, decisiones y verificación de su 
 
   Verificado el 2026-12-08. `/locations` permite explorar un árbol por centro con ramas paginadas, teclado y reintento de carga. El formulario muestra la ruta de la ubicación superior y excluye de la selección la ubicación en edición y sus descendientes. Se reutiliza el esquema de B11. Pasaron lint, tipos, formato, validación de Prisma, build, 16 pruebas unitarias, 25 de integración y 25 de Playwright. El flujo se verificó en móvil, tableta y escritorio. Las dos omisiones previstas corresponden al caso de revocación ejecutado en escritorio. Prueba manual en [README.md](README.md#árbol-de-ubicaciones-b12).
 
-## Roadmap pendiente
+- [x] **B13 — Asset categories**
 
-- [ ] **B13 — Asset categories**
+  Plan: [B13 — Categorías de activos](plans/B13-asset-categories.md).
 
   Alcance: Modelo. CRUD. Parent/child opcional.
 
   Aceptación: Categorías gestionables.
 
+  Verificado el 2026-12-11. `/categories` permite buscar, crear, editar, desactivar y reactivar categorías con un padre opcional. Se comprobó el aislamiento por organización, la unicidad del código, el rechazo de ciclos y las escrituras concurrentes. La migración se aplicó a `bitacora_dev` y se verificaron los privilegios de `bitacora_app`. Pasaron lint, tipos, formato, build, generación y validación de Prisma, 16 pruebas unitarias, 5 de diagnóstico y 29 de integración. En Playwright pasaron los 25 casos existentes y, en una repetición enfocada, los 3 casos de categorías en móvil, tableta y escritorio. Se mantuvieron las dos omisiones previstas de autenticación. Prueba manual en [README.md](README.md#categorías-de-activos-b13).
+
+## Roadmap pendiente
+
 - [ ] **B14 — People**
+
+  Plan: [B14 — Personas](plans/B14-people.md).
 
   Alcance: Modelo Person. CRUD. Búsqueda.
 

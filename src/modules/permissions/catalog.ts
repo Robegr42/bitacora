@@ -23,6 +23,8 @@ export const permissionDescriptions = {
   "role.manage": "Definir y asignar roles",
   "location.view": "Consultar ubicaciones",
   "location.manage": "Gestionar ubicaciones",
+  "category.view": "Consultar categorías de activos",
+  "category.manage": "Gestionar categorías de activos",
   "settings.manage": "Gestionar configuración",
 } as const;
 

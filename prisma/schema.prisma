@@ -13,15 +13,42 @@ enum OrganizationStatus {
 }
 
 model Organization {
-  id        String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  name      String
-  code      String             @unique
-  status    OrganizationStatus @default(ACTIVE)
-  createdAt DateTime           @default(now()) @db.Timestamptz(3)
-  updatedAt DateTime           @default(now()) @updatedAt @db.Timestamptz(3)
-  users     User[]
-  roles     Role[]
-  sites     Site[]
+  id              String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name            String
+  code            String             @unique
+  status          OrganizationStatus @default(ACTIVE)
+  createdAt       DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime           @default(now()) @updatedAt @db.Timestamptz(3)
+  users           User[]
+  roles           Role[]
+  sites           Site[]
+  assetCategories AssetCategory[]
+}
+
+enum AssetCategoryStatus {
+  ACTIVE
+  INACTIVE
+}
+
+model AssetCategory {
+  id             String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String              @db.Uuid
+  organization   Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  parentId       String?             @db.Uuid
+  parent         AssetCategory?      @relation("AssetCategoryHierarchy", fields: [organizationId, parentId], references: [organizationId, id], onDelete: Restrict, onUpdate: NoAction)
+  children       AssetCategory[]     @relation("AssetCategoryHierarchy")
+  name           String
+  code           String
+  description    String?
+  status         AssetCategoryStatus @default(ACTIVE)
+  version        Int                 @default(0)
+  createdAt      DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime            @default(now()) @updatedAt @db.Timestamptz(3)
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, code])
+  @@index([organizationId, name, id])
+  @@index([organizationId, parentId])
 }
 
 enum SiteStatus {

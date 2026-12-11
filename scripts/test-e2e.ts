@@ -55,6 +55,10 @@ async function main() {
         code: "OTRO",
       },
     });
+    const categoryReadPermission =
+      await fixture.database.permission.findUniqueOrThrow({
+        where: { code: "category.view" },
+      });
     for (const project of ["mobile", "tablet", "desktop"]) {
       await fixture.database.user.create({
         data: {
@@ -96,7 +100,12 @@ async function main() {
           organizationId: organization.id,
           code: "USER_DIRECTORY_VIEWER",
           name: "Consulta de usuarios",
-          permissions: { create: { permissionId: permission.id } },
+          permissions: {
+            create: [
+              { permissionId: permission.id },
+              { permissionId: categoryReadPermission.id },
+            ],
+          },
         },
       });
       await fixture.database.userRole.create({

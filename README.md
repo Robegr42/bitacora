@@ -1,8 +1,111 @@
 # Bitácora
 
-Consulta [SPEC.md](SPEC.md) y el [seguimiento](TASK.md).
+Aplicación web de gestión de activos fijos. El alcance y el modelo de dominio se
+definen en [SPEC.md](SPEC.md); el progreso se registra en [TASK.md](TASK.md).
 
-Requiere Node.js 24 y npm 11. Ejecuta npm ci y npm run dev para iniciar el proyecto.
+## Estado
+
+B01 establece Next.js, React, TypeScript estricto, ESLint y Prettier. B02 añade la
+estructura visual del panel con Tailwind y shadcn/ui. B03 verifica PostgreSQL local
+y B04 integra Prisma, la primera migración y un seed de desarrollo. B05 añade
+login, logout, sesiones revocables y protección del panel. B06 añade la gestión
+de usuarios, B07 administra los roles y permisos de la organización y B08
+centraliza la autorización de las consultas y cambios protegidos. B09 completa
+el contexto de la organización activa, B10 permite gestionar centros y B11 añade
+ubicaciones jerárquicas por centro. B12 incorpora el árbol navegable y el
+selector jerárquico. B13 incorpora el catálogo de categorías de activos. La
+conexión remota sigue pendiente.
+
+## Requisitos e instalación
+
+- Node.js 24 LTS, con versión de referencia en `.nvmrc`.
+- npm 11, incluido en el runtime usado para verificar este batch.
+
+Instala Node.js desde su [distribución oficial](https://nodejs.org/en/download/).
+Si utilizas nvm, ejecuta `nvm install` y `nvm use` en la raíz del proyecto.
+
+```sh
+npm ci
+npm run dev
+```
+
+Abre <http://localhost:3000>. Para detener el servidor, pulsa `Ctrl+C`.
+
+Sin configuración se muestra el login no disponible y se deniega el acceso al
+panel. Para entrar, prepara PostgreSQL y sigue la sección de autenticación B05.
+Copia `.env.example` a `.env.local` solo si este último no existe; conserva tu
+configuración. Storage sigue pendiente. Solo las variables con prefijo
+`NEXT_PUBLIC_` pueden exponerse al navegador. Nunca
+añadas credenciales reales al repositorio y usa entornos separados para
+desarrollo, staging y producción.
+
+## Comandos
+
+| Comando                           | Uso                                                                                 |
+| --------------------------------- | ----------------------------------------------------------------------------------- |
+| `npm run dev`                     | Servidor de desarrollo con recarga automática.                                      |
+| `npm run lint`                    | ESLint; los avisos también hacen fallar la comprobación.                            |
+| `npm run typecheck`               | Genera tipos de rutas y comprueba TypeScript sin emitir código.                     |
+| `npm run format:check`            | Comprueba el formato de los archivos del proyecto.                                  |
+| `npm run format`                  | Aplica Prettier.                                                                    |
+| `npm run build`                   | Genera la compilación de producción.                                                |
+| `npm run start`                   | Sirve la compilación generada previamente.                                          |
+| `npm test`                        | Pruebas unitarias de conexión, autenticación, usuarios y ubicaciones.               |
+| `npm run test:db`                 | Pruebas del diagnóstico B03, sin necesitar DB.                                      |
+| `npm run test:integration`        | Migraciones y servicios de dominio en PostgreSQL temporal.                          |
+| `npm run test:e2e`                | Flujos Playwright contra un servidor y una DB aislados.                             |
+| `npm run auth:setup-dev`          | Prepara cuenta, secreto y rol PostgreSQL restringido locales.                       |
+| `npm run users:setup-dev`         | Prepara el administrador local y los permisos PostgreSQL de la aplicación.          |
+| `npm run auth:provision-dev-user` | Crea una credencial local. Lee la contraseña por stdin.                             |
+| `npm run db:generate`             | Regenera el cliente Prisma, sin conectarse a PostgreSQL.                            |
+| `npm run db:validate`             | Valida el esquema Prisma.                                                           |
+| `npm run db:migrate`              | Aplica las migraciones versionadas mediante `DIRECT_URL`.                           |
+| `npm run db:migrate:status`       | Consulta el estado de las migraciones.                                              |
+| `npm run db:seed`                 | Prepara la organización, los roles, los permisos y el centro inicial en desarrollo. |
+
+Para verificar la base:
+
+```sh
+npm ci
+npm run lint
+npm run typecheck
+npm run format:check
+npm test
+npm run test:db
+npm run build
+npm run start
+```
+
+Comprueba estos pasos tanto con `npm run start` como con `npm run dev`:
+
+1. Sin sesión, abre `/` y `/dashboard`: deben terminar en `/login`, sin contenido
+   del panel. Con la preparación B05 completada, inicia sesión con la cuenta
+   local. Deben aparecer «Vista general», el estado vacío y el título
+   «Dashboard | Bitácora». Recarga para comprobar que conservas la sesión.
+2. A 1280 px, verifica el panel lateral, la cabecera y la ruta «Inicio / Dashboard».
+   El enlace Dashboard indica la página actual; las secciones próximas son texto,
+   sin enlaces a pantallas inexistentes.
+3. A 360 y 768 px, abre el menú con el botón «Abrir menú de navegación». Comprueba
+   que puedes recorrerlo con Tab y Shift+Tab sin que el foco salga del menú.
+   Desplaza la navegación para llegar a las últimas secciones.
+4. Cierra con Escape y con «Cerrar menú»; el foco debe volver al botón de apertura.
+   Vuelve a abrirlo y selecciona Dashboard: también debe cerrarse.
+5. Usa «Saltar al contenido» con el teclado. Comprueba el foco visible y que no
+   haya desbordamiento horizontal en los tres anchos.
+6. Pulsa «Cerrar sesión» y vuelve a `/dashboard`: debes terminar en `/login`.
+   Comprueba también el error al introducir una contraseña incorrecta y el estado
+   de envío pendiente, sin mensajes internos ni errores de hidratación.
+
+Estos pasos requieren la DB y la cuenta local de B05. La prueba manual de la
+sección B06 cubre la gestión de usuarios.
+
+B03 incluye `npm run test:db`, con pruebas del diagnóstico mediante el runner de
+Node.js: configuración, selección de variable, bloqueo de producción, TLS y
+fallos de conexión sin revelar credenciales. B01 y B02 no introducen reglas de
+dominio; B02 se verifica con comprobaciones focalizadas del navegador. B04 incorpora
+Vitest y B05 incorpora Playwright. El login incluye validación, envío pendiente,
+error y transición de éxito; el dashboard conserva su estado vacío y verifica la
+identidad en servidor.
 
 ## Estructura y decisiones de B01
 
@@ -495,3 +598,33 @@ actuales cubren toda la organización.
 El árbol carga páginas de ubicaciones por rama. Permite consultar también las
 inactivas. El selector ofrece padres activos del centro y el servidor vuelve
 a validar la selección al guardar. B12 utiliza la migración de B11.
+
+## Categorías de activos (B13)
+
+Para actualizar un entorno local preparado hasta B12, ejecuta:
+
+```sh
+npm run db:generate
+npm run db:migrate
+npm run users:setup-dev
+```
+
+La preparación local concede a `bitacora_app` lectura, inserción y actualización
+de categorías y actualiza los permisos del administrador. Puedes conceder
+`category.view` a un rol de consulta desde **Roles**. Para guardar cambios se
+requieren `category.view` y `category.manage`.
+
+1. Abre **Inventario → Categorías**, crea una categoría con nombre y código y
+   deja vacía la categoría superior.
+2. Crea una segunda categoría, busca la primera por código en **Categoría
+   superior** y selecciónala antes de guardar. El listado permite filtrar por
+   nombre, código y estado. El selector pagina los resultados y, al editar,
+   omite la categoría actual y sus descendientes.
+3. Intenta desactivar la categoría superior. Desactiva primero la subcategoría
+   y vuelve a intentarlo. Para reactivar ambas, empieza por la superior.
+4. Entra con un rol que solo tenga `category.view`, abre una ficha e intenta
+   entrar a `/categories/new` para comprobar el acceso de solo lectura.
+
+El código se normaliza a mayúsculas y es único por organización. La jerarquía
+admite varios niveles. El servicio bloquea cambios incompatibles en la misma
+organización y pide recargar si se intenta guardar una versión anterior.

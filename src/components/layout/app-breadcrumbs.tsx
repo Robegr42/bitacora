@@ -19,6 +19,8 @@ export function AppBreadcrumbs() {
     "/sites/new": "Crear centro",
     "/locations": "Ubicaciones",
     "/locations/new": "Crear ubicación",
+    "/categories": "Categorías",
+    "/categories/new": "Crear categoría",
   };
   let label = labels[pathname] ?? "Dashboard";
   if (pathname.startsWith("/users/") && pathname !== "/users/new")
@@ -27,6 +29,8 @@ export function AppBreadcrumbs() {
     label = "Detalle de centro";
   if (pathname.startsWith("/locations/") && pathname !== "/locations/new")
     label = "Detalle de ubicación";
+  if (pathname.startsWith("/categories/") && pathname !== "/categories/new")
+    label = "Detalle de categoría";
   return (
     <Breadcrumb aria-label="Ruta de navegación">
       <BreadcrumbList>
