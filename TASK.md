@@ -14,7 +14,7 @@ Seguimiento del roadmap de [SPEC.md](SPEC.md), sección 48. Conserva los identif
 
 La carpeta `plans/` contiene los planes de estas tareas. Cuando se solicite planificar una tarea, crea su archivo con el formato `plans/Bxx-nombre-descriptivo.md` y enlázalo desde la entrada correspondiente.
 
-Un plan describe alcance, pasos, dependencias, decisiones y verificación de su tarea. El desarrollo local está documentado hasta B01. El aprovisionamiento remoto de B03 se difiere. La siguiente tarea es B02.
+Un plan describe alcance, pasos, dependencias, decisiones y verificación de su tarea. El desarrollo local está documentado hasta B02. El aprovisionamiento remoto de B03 se difiere. La siguiente tarea es B03.
 
 ## Tareas completadas
 
@@ -28,13 +28,17 @@ Un plan describe alcance, pasos, dependencias, decisiones y verificación de su 
 
   Verificado el 2026-11-26: `npm ci`, lint, typecheck, formato y build. Desarrollo y producción responden HTTP 200; Chrome comprueba título, idioma español, contenido, ausencia de errores de consola y ausencia de desbordamiento a 360, 768 y 1280 px. Sin DB ni credenciales. Node.js 24.22.3 y npm 11.19.1; preparación y comandos en [README.md](README.md). ESLint 9 se conserva por compatibilidad con los plugins de Next.js; su aviso de fin de soporte queda documentado.
 
-## Roadmap pendiente
+- [x] **B02 — UI base**
 
-- [ ] **B02 — UI base**
+  Plan: [B02 — UI base](plans/B02-ui-base.md).
 
   Alcance: Tailwind. shadcn/ui. Layout dashboard. Sidebar. Header. Breadcrumbs. Responsive básico.
 
   Aceptación: Dashboard shell visible. Navegación responsive. No lógica de dominio todavía.
+
+  Verificado el 2026-11-26: `npm ci`, lint, typecheck, formato y build correctos; auditoría de npm sin vulnerabilidades detectadas. `/` redirige a `/dashboard`; el panel responde HTTP 200 en desarrollo y producción. Chrome comprueba 360, 768 y 1280 px sin desbordamiento ni errores de consola; menú móvil por teclado, foco atrapado, Escape, retorno de foco, cierre al seleccionar enlace, botón de cierre y salto al contenido. Capturas de escritorio, móvil y menú revisadas. Sin lógica de dominio, datos simulados, DB ni autenticación. Estructura y prueba manual en [README.md](README.md).
+
+## Roadmap pendiente
 
 - [ ] **B03 — PostgreSQL** (alcance adaptado a desarrollo local)
 

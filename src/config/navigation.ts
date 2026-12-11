@@ -1,0 +1,49 @@
+type NavigationItem = {
+  label: string;
+  href?: "/dashboard";
+  permission?: string;
+};
+type NavigationGroup = { label: string; items: readonly NavigationItem[] };
+
+export const navigation: readonly NavigationGroup[] = [
+  { label: "General", items: [{ label: "Dashboard", href: "/dashboard" }] },
+  {
+    label: "Inventario",
+    items: [
+      { label: "Activos" },
+      { label: "Categorías" },
+      { label: "Centros" },
+      { label: "Ubicaciones" },
+      { label: "Personas" },
+      { label: "Proveedores" },
+    ],
+  },
+  {
+    label: "Operaciones",
+    items: [
+      { label: "Todas" },
+      { label: "Altas" },
+      { label: "Traslados" },
+      { label: "Bajas" },
+    ],
+  },
+  {
+    label: "Aprobaciones",
+    items: [{ label: "Pendientes" }, { label: "Historial" }],
+  },
+  {
+    label: "Gestión",
+    items: [{ label: "Inventario físico" }, { label: "Reportes" }],
+  },
+  {
+    label: "Administración",
+    items: [
+      { label: "Usuarios" },
+      { label: "Roles" },
+      { label: "Workflows" },
+      { label: "Etiquetas" },
+      { label: "Auditoría" },
+      { label: "Configuración" },
+    ],
+  },
+];
