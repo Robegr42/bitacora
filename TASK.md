@@ -164,6 +164,8 @@ Un plan describe alcance, pasos, dependencias, decisiones y verificación de su 
 
 - [ ] **B16 — Asset base model**
 
+  Plan: [B16 — Modelo base de activos](plans/B16-asset-base-model.md).
+
   Alcance: Modelo Asset. Relación categoría. Ubicación. Responsable. Proveedor.
 
   Aceptación: Migración creada.
