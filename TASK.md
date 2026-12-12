@@ -14,7 +14,7 @@ Seguimiento del roadmap de [SPEC.md](SPEC.md), sección 48. Conserva los identif
 
 La carpeta `plans/` contiene los planes de estas tareas. Cuando se solicite planificar una tarea, crea su archivo con el formato `plans/Bxx-nombre-descriptivo.md` y enlázalo desde la entrada correspondiente.
 
-Un plan describe alcance, pasos, dependencias, decisiones y verificación de su tarea. B01–B15 están completados para desarrollo local. El aprovisionamiento remoto de B03 se difiere. La siguiente tarea es B16.
+Un plan describe alcance, pasos, dependencias, decisiones y verificación de su tarea. B01–B16 están completados para desarrollo local. El aprovisionamiento remoto de B03 se difiere. La siguiente tarea es B17.
 
 ## Tareas completadas
 
@@ -160,15 +160,17 @@ Un plan describe alcance, pasos, dependencias, decisiones y verificación de su 
 
   Verificado el 2026-12-11. `/suppliers` permite crear, editar, buscar por nombre o identificación fiscal, filtrar por estado, desactivar y reactivar proveedores. El selector pagina proveedores activos y revalida la selección en servidor antes de abrir su ficha. La relación persistida con activos queda para B16–B17. Se añadió el modelo, la migración aditiva y los permisos `supplier.view` y `supplier.manage`, con aislamiento por organización y control de versiones. La migración se aplicó a `bitacora_dev`; el rol runtime dispone de SELECT, INSERT y UPDATE, sin DELETE. Pasaron generación y validación de Prisma, lint, tipos, formato, build, 18 pruebas unitarias, 5 de diagnóstico y los 39 casos de integración en serie. Playwright pasó completo por proyectos: 11 casos en móvil, 11 en tableta y 12 en escritorio; se mantienen las dos omisiones previstas de autenticación. La ejecución conjunta inicial fue interrumpida por SIGTERM y se repitió por proyectos, sin fallos de prueba. Se verificaron visualmente el directorio y formulario con la cuenta local, sin crear datos de prueba en desarrollo. Prueba manual en [README.md](README.md#proveedores-b15).
 
-## Roadmap pendiente
-
-- [ ] **B16 — Asset base model**
+- [x] **B16 — Asset base model**
 
   Plan: [B16 — Modelo base de activos](plans/B16-asset-base-model.md).
 
   Alcance: Modelo Asset. Relación categoría. Ubicación. Responsable. Proveedor.
 
   Aceptación: Migración creada.
+
+  Verificado el 2026-12-11. Se añadió `Asset` con siete FKs que preservan la organización y referencias, identificadores UUID internos y públicos independientes, estado inicial DRAFT, numeración nullable para borradores hasta B18, importe Decimal(19,4), días civiles DATE y timestamps UTC. La migración aditiva incorpora seis CHECKs y se aplicó a `bitacora_dev`; no se detectó drift respecto al esquema Prisma, no se crearon activos de prueba y el rol runtime no recibió acceso anticipado a Asset. Pasaron generación y validación Prisma, lint, tipos, formato, build, 18 pruebas unitarias, 5 diagnósticos y los 46 casos de integración en serie. La actualización desde B15 conserva usuarios, sesiones y catálogos. Pasaron los 4 casos de regresión de autenticación de escritorio en Playwright; no se añadió UI ni se ejecutó la batería completa de navegador para este batch de persistencia. Preparación y contrato en [README.md](README.md#modelo-base-de-activos-b16).
+
+## Roadmap pendiente
 
 - [ ] **B17 — Asset create**
 

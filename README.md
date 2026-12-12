@@ -15,7 +15,8 @@ el contexto de la organización activa, B10 permite gestionar centros y B11 aña
 ubicaciones jerárquicas por centro. B12 incorpora el árbol navegable y el
 selector jerárquico. B13 incorpora el catálogo de categorías de activos y B14 añade el directorio de
 personas y su selector de responsables. B15 incorpora el catálogo y selector de
-proveedores. La conexión remota sigue pendiente.
+proveedores. B16 añade el modelo persistente de activos, todavía sin pantallas.
+La conexión remota sigue pendiente.
 
 ## Requisitos e instalación
 
@@ -725,3 +726,54 @@ npm run test:e2e -- tests/e2e/suppliers.spec.ts
 El runner prepara una base aislada y requiere el build actualizado. Para usar
 Chrome instalado, configura `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` como indica
 `playwright.config.ts`.
+
+## Modelo base de activos (B16)
+
+B16 añade la tabla `Asset` y sus relaciones, todavía sin pantallas ni acciones de
+creación. El formulario corresponde a B17, la numeración automática a B18 y el
+listado a B19. No se habilitan altas operativas, traslados ni bajas.
+
+Con PostgreSQL local activo:
+
+```sh
+npm run db:generate
+npm run db:validate
+npm run db:migrate
+npm run db:migrate:status
+npm run test:integration -- --no-file-parallelism
+```
+
+Las pruebas de integración usan bases temporales. La actualización conserva los
+usuarios, sesiones y catálogos existentes; no crea activos de demostración en la
+base de desarrollo. B16 no concede al rol `bitacora_app` permisos sobre `Asset`:
+no hay aún consultas ni escrituras de aplicación que los necesiten. B17 añadirá
+los privilegios mínimos para su flujo autorizado.
+
+Contrato del modelo:
+
+- UUID interno y `publicId` UUID aleatorio independiente, único globalmente.
+  Este último no concede acceso; la resolución de URLs/QR se implementará después.
+- Organización, categoría, ubicación y actores de creación y actualización
+  obligatorios, con FKs que exigen la misma organización. Responsable y proveedor
+  son opcionales y se comprueban con la misma regla. Las referencias no se borran
+  en cascada. El actor inicial de actualización será el creador al guardar en B17.
+- Solo estado `DRAFT` por ahora. El número es nullable en borradores, único por
+  organización cuando existe, y nunca una cadena vacía. B18 numerará los borradores
+  y endurecerá la obligatoriedad. El CHECK de número para estados distintos de
+  DRAFT se conserva para los batches que amplíen el enum.
+- Dinero en `Decimal(19,4)`, sin punto flotante: hasta 15 dígitos enteros y 4
+  decimales. Se rechazan importes negativos y NaN. Precio y moneda se informan
+  juntos; la moneda usa tres letras mayúsculas, sin asumir una moneda por defecto
+  ni afirmar que esa validación sintáctica compruebe un catálogo ISO completo.
+  PostgreSQL ajusta la escala decimal; B17 deberá rechazar entradas con más de
+  cuatro decimales antes de persistir, en lugar de depender de su redondeo.
+- Compra y fin de garantía son días civiles (`DATE`), que no cambian al convertir
+  zonas horarias. `createdAt` y `updatedAt` son instantes UTC (`TIMESTAMPTZ`).
+- `version` comienza en cero y queda disponible para futuros servicios con control
+  de concurrencia; el esquema no la incrementa por sí solo. Prisma gestiona
+  `updatedAt` en escrituras de cliente; no se añade un trigger para SQL externo.
+
+La migración incluye CHECKs de integridad que Prisma no expresa en su modelo;
+no sustituir el historial SQL por `db push`. Validar que los catálogos estén activos
+y autorizar la creación será responsabilidad del servicio de B17 dentro de una
+transacción: una FK comprueba pertenencia y existencia, no permisos ni actividad.

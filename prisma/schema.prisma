@@ -25,6 +25,7 @@ model Organization {
   assetCategories AssetCategory[]
   people          Person[]
   suppliers       Supplier[]
+  assets          Asset[]
 }
 
 enum AssetCategoryStatus {
@@ -39,6 +40,7 @@ model AssetCategory {
   parentId       String?             @db.Uuid
   parent         AssetCategory?      @relation("AssetCategoryHierarchy", fields: [organizationId, parentId], references: [organizationId, id], onDelete: Restrict, onUpdate: NoAction)
   children       AssetCategory[]     @relation("AssetCategoryHierarchy")
+  assets         Asset[]
   name           String
   code           String
   description    String?
@@ -101,6 +103,7 @@ model Location {
   parentId       String?        @db.Uuid
   parent         Location?      @relation("LocationHierarchy", fields: [organizationId, siteId, parentId], references: [organizationId, siteId, id], onDelete: Restrict, onUpdate: NoAction)
   children       Location[]     @relation("LocationHierarchy")
+  assets         Asset[]
   name           String
   code           String
   type           LocationType
@@ -133,6 +136,8 @@ model User {
   status         UserStatus          @default(ACTIVE)
   createdAt      DateTime            @default(now()) @db.Timestamptz(3)
   updatedAt      DateTime            @default(now()) @updatedAt @db.Timestamptz(3)
+  assetsCreated  Asset[]             @relation("AssetCreatedBy")
+  assetsUpdated  Asset[]             @relation("AssetUpdatedBy")
   credential     PasswordCredential?
   sessions       AuthSession[]
   roles          UserRole[]
@@ -230,6 +235,7 @@ model Person {
   createdAt      DateTime     @default(now()) @db.Timestamptz(3)
   updatedAt      DateTime     @default(now()) @updatedAt @db.Timestamptz(3)
   users          User[]
+  assets         Asset[]
 
   @@unique([organizationId, id])
   @@index([organizationId, lastName, firstName, id])
@@ -254,6 +260,52 @@ model Supplier {
   createdAt      DateTime       @default(now()) @db.Timestamptz(3)
   updatedAt      DateTime       @default(now()) @updatedAt @db.Timestamptz(3)
 
+  assets Asset[]
+
   @@unique([organizationId, id])
   @@index([organizationId, name, id])
+}
+
+// Operational states and transitions belong to the operation batches.
+enum AssetStatus {
+  DRAFT
+}
+
+model Asset {
+  id                  String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId      String        @db.Uuid
+  organization        Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  publicId            String        @unique @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  // B18 will number existing drafts before making this field required.
+  inventoryNumber     String?
+  name                String
+  description         String?
+  categoryId          String        @db.Uuid
+  category            AssetCategory @relation(fields: [organizationId, categoryId], references: [organizationId, id], onDelete: Restrict, onUpdate: NoAction)
+  locationId          String        @db.Uuid
+  location            Location      @relation(fields: [organizationId, locationId], references: [organizationId, id], onDelete: Restrict, onUpdate: NoAction)
+  responsiblePersonId String?       @db.Uuid
+  responsiblePerson   Person?       @relation(fields: [organizationId, responsiblePersonId], references: [organizationId, id], onDelete: Restrict, onUpdate: NoAction)
+  status              AssetStatus   @default(DRAFT)
+  serialNumber        String?
+  manufacturer        String?
+  model               String?
+  purchaseDate        DateTime?     @db.Date
+  purchasePrice       Decimal?      @db.Decimal(19, 4)
+  currency            String?       @db.VarChar(3)
+  supplierId          String?       @db.Uuid
+  supplier            Supplier?     @relation(fields: [organizationId, supplierId], references: [organizationId, id], onDelete: Restrict, onUpdate: NoAction)
+  invoiceNumber       String?
+  warrantyUntil       DateTime?     @db.Date
+  createdAt           DateTime      @default(now()) @db.Timestamptz(3)
+  createdBy           String        @db.Uuid
+  creator             User          @relation("AssetCreatedBy", fields: [organizationId, createdBy], references: [organizationId, id], onDelete: Restrict, onUpdate: NoAction)
+  updatedAt           DateTime      @default(now()) @updatedAt @db.Timestamptz(3)
+  updatedBy           String        @db.Uuid
+  updater             User          @relation("AssetUpdatedBy", fields: [organizationId, updatedBy], references: [organizationId, id], onDelete: Restrict, onUpdate: NoAction)
+  version             Int           @default(0)
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, inventoryNumber])
+  @@index([organizationId, createdAt(sort: Desc), id(sort: Desc)])
 }

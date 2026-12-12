@@ -1,6 +1,6 @@
 # B16 — Modelo base de activos
 
-Plan pendiente de implementación. Depende de B13–B15 y prepara [B17](B17-asset-create.md),
+Implementado y verificado el 2026-12-11. Depende de B13–B15 y prepara [B17](B17-asset-create.md),
 [B18](B18-inventory-number-generator.md) y [B19](B19-asset-list.md).
 Referencias: [SPEC.md](../SPEC.md), secciones 2.2, 10–11, 25, 32–36, 48 y 54;
 [seguimiento](../TASK.md).
@@ -91,10 +91,38 @@ catálogo RBAC. PostgreSQL y Prisma están configurados; las pruebas disponen de
 
 ## Riesgos y decisiones abiertas
 
-El modelo incluye propuestas de precisión monetaria, fechas civiles, actores,
-estado y nulabilidad que deben ratificarse al comenzar B16; este plan no las
-convierte en decisiones ya implementadas. La nulabilidad del número es una
+Las decisiones de precisión monetaria, fechas civiles, actores, estado y
+nulabilidad se concretaron durante B16 y se registran a continuación. La
+nulabilidad del número es una
 transición acotada a B16–B17, con cierre explícito en B18. El formato de numeración,
 la moneda predeterminada, los estados finales y el acceso público siguen abiertos.
 No crear `Operation` ni `AuditLog` anticipadamente; tampoco permitir altas activas
-que eludan esos futuros controles. No se ha iniciado implementación.
+que eludan esos futuros controles. B16 no incorpora operaciones ni altas activas.
+
+## Decisiones aplicadas en B16
+
+Se adoptan DRAFT como único estado, número nullable durante B16–B17, publicId UUID
+aleatorio independiente, importe Decimal(19,4), fechas de compra/garantía DATE y
+actores obligatorios. Las siete FKs conservan referencias con Restrict/NoAction.
+Se añaden CHECKs de nombre/número no vacíos, número obligatorio fuera de DRAFT,
+importe no negativo ni NaN, par precio/moneda y sintaxis de moneda. No se concede
+ningún privilegio nuevo al rol runtime: B16 no incorpora consumidores de Asset.
+Los campos de estado, numeración, versión y actores se completarán mediante los
+servicios autorizados de los siguientes batches, sin edición operativa directa.
+
+## Resultado y verificaciones
+
+B16 completado. Se añadió el modelo, la migración aditiva, dos archivos de
+pruebas PostgreSQL y su inclusión en el script de integración. No se añadieron
+pantallas, acciones, dependencias ni permisos de acceso anticipados a Asset.
+Pasaron generación y validación Prisma, lint, tipos, formato, build, 18 pruebas
+unitarias, 5 diagnósticos y 46 casos de integración en serie, incluidos los 7 nuevos
+de modelo y actualización desde B15. Los 4 casos de autenticación de escritorio
+en Playwright pasaron con la nueva migración; no se ejecutó la suite E2E completa.
+
+La migración se aplicó a desarrollo y el diagnóstico de drift no detectó
+diferencias estructurales. Se comprobaron los 6 CHECKs, ausencia de activos de
+prueba y ausencia de privilegios runtime sobre Asset. La aplicación compilada
+queda activa en el puerto 3000. El contrato y la preparación están documentados
+en [README.md](../README.md#modelo-base-de-activos-b16). No se crearon commits,
+PR ni despliegues. B17 implementará el servicio autorizado y su formulario.
