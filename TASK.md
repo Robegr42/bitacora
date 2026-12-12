@@ -172,6 +172,8 @@ Un plan describe alcance, pasos, dependencias, decisiones y verificación de su 
 
 - [ ] **B17 — Asset create**
 
+  Plan: [B17 — Creación de activos](plans/B17-asset-create.md).
+
   Alcance: Formulario. Zod. Service. Server action.
 
   Aceptación: Puede crearse un activo válido.
