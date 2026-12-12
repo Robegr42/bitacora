@@ -180,6 +180,8 @@ Un plan describe alcance, pasos, dependencias, decisiones y verificación de su 
 
 - [ ] **B18 — Inventory number generator**
 
+  Plan: [B18 — Generador de números de inventario](plans/B18-inventory-number-generator.md).
+
   Alcance: Definir formato inicial. Secuencia. Evitar duplicados.
 
   Aceptación: Cada activo recibe número único.
