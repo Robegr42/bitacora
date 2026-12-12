@@ -14,8 +14,8 @@ centraliza la autorización de las consultas y cambios protegidos. B09 completa
 el contexto de la organización activa, B10 permite gestionar centros y B11 añade
 ubicaciones jerárquicas por centro. B12 incorpora el árbol navegable y el
 selector jerárquico. B13 incorpora el catálogo de categorías de activos y B14 añade el directorio de
-personas y su selector de responsables. La
-conexión remota sigue pendiente.
+personas y su selector de responsables. B15 incorpora el catálogo y selector de
+proveedores. La conexión remota sigue pendiente.
 
 ## Requisitos e instalación
 
@@ -676,3 +676,52 @@ Para repetir únicamente los escenarios de navegador de Personas, usa
 `npm run test:e2e -- tests/e2e/people.spec.ts`; conserva la preparación y la base
 aislada del runner. Si usas Chrome instalado, configura
 `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` según `playwright.config.ts`.
+
+## Proveedores (B15)
+
+Con PostgreSQL local activo, prepara el catálogo y los permisos del administrador:
+
+```sh
+npm run db:generate
+npm run db:migrate
+npm run users:setup-dev
+npm run dev
+```
+
+Abre **Inventario → Proveedores** (`/suppliers`). El nombre es obligatorio; la
+identificación fiscal, correo, teléfono y dirección son opcionales. La
+identificación fiscal conserva su formato y admite duplicados; no se impone una
+validación fiscal específica de país. Los textos opcionales vacíos se guardan
+como null. Los proveedores se conservan al desactivarlos y pueden reactivarse.
+
+Prueba manual:
+
+1. Crea **Proveedor de prueba** con identificación **DEMO-01**. Edita su dirección
+   y comprueba el mensaje de éxito. Prueba también una ficha sin datos opcionales.
+2. Búscala por nombre y por identificación fiscal. Prueba filtros de estado y,
+   cuando haya más de 20 fichas, la paginación.
+3. En **Proveedor activo**, busca **DEMO-01**, selecciónalo y pulsa **Confirmar
+   selección**. Se valida su estado en servidor y se abre su ficha.
+4. Desactívalo. Comprueba que desaparece del selector y sigue disponible en el
+   listado de inactivos. Abre su ficha desde ese listado y reactívalo.
+5. En **Roles**, concede solo `supplier.view` a una cuenta de prueba. Puede
+   consultar y seleccionar, pero `/suppliers/new` restringe el acceso y la ficha
+   no permite guardar. La gestión requiere también `supplier.manage`.
+6. Abre una ficha en dos pestañas y guarda desde ambas: la segunda edición debe
+   pedir recargar para no sobrescribir la primera.
+
+El catálogo y todas sus acciones se limitan a la organización autenticada. El
+selector entrega únicamente ID, nombre e identificación fiscal. La confirmación
+abre una ficha; la relación con activos se incorporará en B16–B17 y deberá validar
+el proveedor activo dentro de su propia transacción.
+
+Las pruebas se incluyen en `npm test`, `npm run test:integration` y
+`npm run test:e2e`. Para repetir solo Proveedores en móvil, tableta y escritorio:
+
+```sh
+npm run test:e2e -- tests/e2e/suppliers.spec.ts
+```
+
+El runner prepara una base aislada y requiere el build actualizado. Para usar
+Chrome instalado, configura `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` como indica
+`playwright.config.ts`.

@@ -14,7 +14,7 @@ Seguimiento del roadmap de [SPEC.md](SPEC.md), sección 48. Conserva los identif
 
 La carpeta `plans/` contiene los planes de estas tareas. Cuando se solicite planificar una tarea, crea su archivo con el formato `plans/Bxx-nombre-descriptivo.md` y enlázalo desde la entrada correspondiente.
 
-Un plan describe alcance, pasos, dependencias, decisiones y verificación de su tarea. B01–B14 están completados para desarrollo local. El aprovisionamiento remoto de B03 se difiere. La siguiente tarea es B15.
+Un plan describe alcance, pasos, dependencias, decisiones y verificación de su tarea. B01–B15 están completados para desarrollo local. El aprovisionamiento remoto de B03 se difiere. La siguiente tarea es B16.
 
 ## Tareas completadas
 
@@ -150,13 +150,17 @@ Un plan describe alcance, pasos, dependencias, decisiones y verificación de su 
 
   Verificado el 2026-12-11. `/people` permite crear, editar, buscar por nombre completo o número de empleado, filtrar, desactivar y reactivar personas. El selector pagina personas activas y revalida la selección en servidor antes de abrir su ficha. Se añadió `User.personId` opcional con aislamiento por organización, sin vinculación pública de cuentas ni cambios en sus sesiones. La migración aditiva se aplicó a `bitacora_dev`; se comprobaron los privilegios de `bitacora_app`. Pasaron generación y validación de Prisma, lint, tipos, formato, build, 17 pruebas unitarias y 5 de diagnóstico. Los 34 casos de integración quedaron verificados con una repetición enfocada de ubicaciones tras un timeout. En Playwright pasaron los 28 casos anteriores y los 3 nuevos de Personas en una repetición enfocada, tras corregir localizadores y sincronización de la prueba; se mantienen las dos omisiones previstas de autenticación. La prueba de migración conserva usuarios, credenciales y sesiones existentes. Se verificó visualmente el directorio local con la cuenta de desarrollo. Prueba manual en [README.md](README.md#personas-b14).
 
-## Roadmap pendiente
+- [x] **B15 — Suppliers**
 
-- [ ] **B15 — Suppliers**
+  Plan: [B15 — Proveedores](plans/B15-suppliers.md).
 
   Alcance: Modelo Supplier. CRUD.
 
   Aceptación: Proveedor asignable a activos.
+
+  Verificado el 2026-12-11. `/suppliers` permite crear, editar, buscar por nombre o identificación fiscal, filtrar por estado, desactivar y reactivar proveedores. El selector pagina proveedores activos y revalida la selección en servidor antes de abrir su ficha. La relación persistida con activos queda para B16–B17. Se añadió el modelo, la migración aditiva y los permisos `supplier.view` y `supplier.manage`, con aislamiento por organización y control de versiones. La migración se aplicó a `bitacora_dev`; el rol runtime dispone de SELECT, INSERT y UPDATE, sin DELETE. Pasaron generación y validación de Prisma, lint, tipos, formato, build, 18 pruebas unitarias, 5 de diagnóstico y los 39 casos de integración en serie. Playwright pasó completo por proyectos: 11 casos en móvil, 11 en tableta y 12 en escritorio; se mantienen las dos omisiones previstas de autenticación. La ejecución conjunta inicial fue interrumpida por SIGTERM y se repitió por proyectos, sin fallos de prueba. Se verificaron visualmente el directorio y formulario con la cuenta local, sin crear datos de prueba en desarrollo. Prueba manual en [README.md](README.md#proveedores-b15).
+
+## Roadmap pendiente
 
 - [ ] **B16 — Asset base model**
 

@@ -23,6 +23,8 @@ export const permissionDescriptions = {
   "role.manage": "Definir y asignar roles",
   "location.view": "Consultar ubicaciones",
   "location.manage": "Gestionar ubicaciones",
+  "supplier.view": "Consultar proveedores",
+  "supplier.manage": "Gestionar proveedores",
   "person.view": "Consultar personas",
   "person.manage": "Gestionar personas",
   "category.view": "Consultar categorías de activos",

@@ -63,6 +63,13 @@ async function main() {
       await fixture.database.permission.findUniqueOrThrow({
         where: { code: "person.view" },
       });
+    const supplierReadPermission =
+      await fixture.database.permission.findUniqueOrThrow({
+        where: { code: "supplier.view" },
+      });
+    const foreignSupplier = await fixture.database.supplier.create({
+      data: { organizationId: foreignOrganization.id, name: "Proveedor ajeno" },
+    });
     const foreignPerson = await fixture.database.person.create({
       data: {
         organizationId: foreignOrganization.id,
@@ -116,6 +123,7 @@ async function main() {
               { permissionId: permission.id },
               { permissionId: categoryReadPermission.id },
               { permissionId: personReadPermission.id },
+              { permissionId: supplierReadPermission.id },
             ],
           },
         },
@@ -146,6 +154,7 @@ async function main() {
             AUTH_SECRET: randomBytes(48).toString("base64url"),
             NEXTAUTH_URL: "http://127.0.0.1:3105",
             E2E_PASSWORD: password,
+            E2E_FOREIGN_SUPPLIER_ID: foreignSupplier.id,
             E2E_FOREIGN_PERSON_ID: foreignPerson.id,
             E2E_FOREIGN_USER_ID: foreign.id,
             BITACORA_E2E_ISOLATED: "true",

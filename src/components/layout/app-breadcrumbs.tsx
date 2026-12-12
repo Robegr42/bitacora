@@ -19,6 +19,8 @@ export function AppBreadcrumbs() {
     "/sites/new": "Crear centro",
     "/locations": "Ubicaciones",
     "/locations/new": "Crear ubicación",
+    "/suppliers": "Proveedores",
+    "/suppliers/new": "Crear proveedor",
     "/people": "Personas",
     "/people/new": "Crear persona",
     "/categories": "Categorías",
@@ -35,6 +37,8 @@ export function AppBreadcrumbs() {
     label = "Detalle de categoría";
   if (pathname.startsWith("/people/") && pathname !== "/people/new")
     label = "Detalle de persona";
+  if (pathname.startsWith("/suppliers/") && pathname !== "/suppliers/new")
+    label = "Detalle de proveedor";
   return (
     <Breadcrumb aria-label="Ruta de navegación">
       <BreadcrumbList>
