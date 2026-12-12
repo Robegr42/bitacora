@@ -188,6 +188,8 @@ Un plan describe alcance, pasos, dependencias, decisiones y verificación de su 
 
 - [ ] **B19 — Asset list**
 
+  Plan: [B19 — Listado de activos](plans/B19-asset-list.md).
+
   Alcance: Tabla. Paginación. Orden. Búsqueda.
 
   Aceptación: No cargar todos los registros de golpe.
