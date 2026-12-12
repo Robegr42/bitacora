@@ -12,6 +12,7 @@ import {
 export function AppBreadcrumbs() {
   const pathname = usePathname();
   const labels: Record<string, string> = {
+    "/assets/new": "Crear activo",
     "/users": "Usuarios",
     "/users/new": "Crear usuario",
     "/roles": "Roles",

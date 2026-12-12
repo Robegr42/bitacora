@@ -10,7 +10,8 @@ type NavigationItem = {
     | "/locations"
     | "/categories"
     | "/people"
-    | "/suppliers";
+    | "/suppliers"
+    | "/assets/new";
   permission?: PermissionCode;
 };
 type NavigationGroup = { label: string; items: readonly NavigationItem[] };
@@ -21,6 +22,11 @@ export const navigation: readonly NavigationGroup[] = [
     label: "Inventario",
     items: [
       { label: "Activos" },
+      {
+        label: "Crear activo",
+        href: "/assets/new",
+        permission: "asset.create",
+      },
       { label: "Categorías", href: "/categories", permission: "category.view" },
       { label: "Centros", href: "/sites", permission: "location.view" },
       { label: "Ubicaciones", href: "/locations", permission: "location.view" },

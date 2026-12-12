@@ -1,6 +1,6 @@
 # B17 — Creación de activos
 
-Plan pendiente de implementación. Depende de [B16](B16-asset-base-model.md) y de
+Implementado y verificado el 2026-12-11. Depende de [B16](B16-asset-base-model.md) y de
 los catálogos B13–B15. [B18](B18-inventory-number-generator.md) añadirá numeración;
 [B19](B19-asset-list.md) añadirá el listado. Referencias: [SPEC.md](../SPEC.md),
 secciones 2.2, 10, 32–36, 39, 48 y 54; [seguimiento](../TASK.md).
@@ -102,10 +102,37 @@ la autorización actual es organizacional y no debe presentarse como scope local
 
 ## Riesgos y decisiones abiertas
 
-La creación DRAFT es una propuesta para conciliar el orden B17 → B18 → B30 sin
+Se adoptó la creación DRAFT para conciliar el orden B17 → B18 → B30 sin
 eludir la regla central de operaciones. Si se requiere alta operativa inmediata,
 habrá que acordar una modificación del alcance antes de implementarla. La
-idempotencia ante reintentos de red y los límites finales de los campos deberán
-resolverse al implementar; no confundir número único con solicitud idempotente.
+idempotencia ante reintentos de red no se implementa en B17; los límites de
+campos están definidos en Zod. No confundir número único con solicitud idempotente.
 No implementar aquí operaciones, auditoría general, archivos, QR, filtros
-avanzados ni una pantalla de detalle completa. No se ha iniciado implementación.
+avanzados ni una pantalla de detalle completa. B17 se completó con las decisiones y verificaciones indicadas abajo.
+
+## Decisiones aplicadas
+
+Se crean solo DRAFT y se devuelve una confirmación con proyección persistida.
+No hay numeración, edición, activación ni enlaces a fichas futuras. Los selectores
+de categoría y ubicación son específicos del alta, con búsqueda paginada y rutas
+activas completas. Los pickers de personas y proveedores se reutilizan sin cambios.
+La creación exige los cuatro permisos obligatorios y los de catálogos opcionales
+cuando se incluyen sus IDs. No se amplían roles por defecto ni se crean scopes
+por ubicación inexistentes. Los importes se validan como cadenas y se convierten
+a Decimal en servidor. No se añade idempotencia de red ni reintentos automáticos;
+la UI bloquea envíos pendientes y muestra el resultado antes de permitir otro.
+
+## Resultado y verificaciones
+
+B17 completado con módulo, formulario, ruta protegida, selectores, servicio,
+acción, privilegios locales y pruebas. No se modificó el esquema de B16 ni se
+añadieron migraciones o dependencias. Pasaron lint, tipos, formato, build, 20
+pruebas unitarias, 5 diagnósticos y 51 de integración. Los 6 escenarios de activos
+en los tres tamaños y 7 casos de autenticación/usuarios de escritorio pasaron
+en Playwright. No se ejecutó toda la suite E2E.
+
+Se comprobaron los privilegios SELECT/INSERT, sin UPDATE/DELETE, y el formulario
+con la cuenta local. Se revisó la captura móvil sin desbordamiento, sin insertar
+activos de prueba en desarrollo. La aplicación queda activa en el puerto 3000.
+El procedimiento manual está en [README.md](../README.md#creación-de-activos-b17).
+No se crearon commits, PR ni despliegues. B18 implementará numeración.

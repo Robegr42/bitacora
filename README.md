@@ -15,7 +15,8 @@ el contexto de la organización activa, B10 permite gestionar centros y B11 aña
 ubicaciones jerárquicas por centro. B12 incorpora el árbol navegable y el
 selector jerárquico. B13 incorpora el catálogo de categorías de activos y B14 añade el directorio de
 personas y su selector de responsables. B15 incorpora el catálogo y selector de
-proveedores. B16 añade el modelo persistente de activos, todavía sin pantallas.
+proveedores. B16 añade el modelo persistente de activos y B17 permite crear borradores desde
+un formulario protegido.
 La conexión remota sigue pendiente.
 
 ## Requisitos e instalación
@@ -745,9 +746,8 @@ npm run test:integration -- --no-file-parallelism
 
 Las pruebas de integración usan bases temporales. La actualización conserva los
 usuarios, sesiones y catálogos existentes; no crea activos de demostración en la
-base de desarrollo. B16 no concede al rol `bitacora_app` permisos sobre `Asset`:
-no hay aún consultas ni escrituras de aplicación que los necesiten. B17 añadirá
-los privilegios mínimos para su flujo autorizado.
+base de desarrollo. En B16 no se concedieron permisos sobre `Asset` al rol `bitacora_app`. B17 añade
+SELECT e INSERT para el flujo autorizado de creación, sin UPDATE ni DELETE.
 
 Contrato del modelo:
 
@@ -777,3 +777,67 @@ La migración incluye CHECKs de integridad que Prisma no expresa en su modelo;
 no sustituir el historial SQL por `db push`. Validar que los catálogos estén activos
 y autorizar la creación será responsabilidad del servicio de B17 dentro de una
 transacción: una FK comprueba pertenencia y existencia, no permisos ni actividad.
+
+## Creación de activos (B17)
+
+Con PostgreSQL activo y las migraciones de B16 aplicadas:
+
+```sh
+npm run db:generate
+npm run db:migrate
+npm run users:setup-dev
+npm run dev
+```
+
+Abre **Inventario → Crear activo** (`/assets/new`). Introduce el nombre y selecciona
+una categoría y ubicación activas. El selector muestra la jerarquía y el centro
+para distinguir ubicaciones. Puedes añadir serie, fabricante, modelo, factura,
+descripción, responsable, proveedor, compra y garantía.
+
+**Guardar borrador** crea un DRAFT; no ejecuta un alta, traslado ni asignación.
+La confirmación muestra los datos persistidos, su identificador y **Pendiente de
+numeración**. B18 emitirá los números, B19 permitirá listar y B21 consultar la
+ficha. B17 no enlaza a pantallas de activos aún inexistentes.
+
+La creación exige `asset.view`, `asset.create`, `category.view` y `location.view`.
+Usar responsable o proveedor requiere además `person.view` o `supplier.view`.
+Si falta uno de estos permisos opcionales, puedes guardar sin ese dato. Los roles
+existentes no reciben permisos adicionales automáticamente; el administrador
+puede delegarlos desde Roles. La organización y actores se obtienen de la sesión.
+
+El servidor revalida todos los IDs y estados dentro de la transacción de creación,
+con el mismo bloqueo organizacional de los catálogos. No confía en la selección
+previa ni acepta estado, número, identificadores o actores enviados por el cliente.
+La confirmación no expone datos de contacto de personas o proveedores.
+
+Introduce importes como texto decimal con punto, hasta 15 dígitos enteros y 4
+decimales, junto a una moneda de tres letras mayúsculas. No se redondean entradas
+con más decimales ni se convierten a punto flotante. Las fechas se validan como
+días civiles reales; todos los campos de compra son opcionales.
+
+Prueba manual:
+
+1. Envía el formulario vacío para ver los errores. Crea un borrador con nombre,
+   categoría y ubicación; comprueba su confirmación.
+2. Pulsa **Crear otro borrador** y comprueba que empieza vacío. Esta vez añade
+   responsable, proveedor, compra y garantía y revisa los datos guardados.
+3. Intenta un importe con cinco decimales o sin moneda; debe rechazarse.
+4. Selecciona una persona o proveedor y desactívalo desde otra pestaña antes de
+   guardar: debe mostrar un error y conservar el formulario para corregirlo.
+5. Entra con una cuenta sin creación o sin acceso a los catálogos obligatorios:
+   `/assets/new` debe mostrar **Acceso restringido**. Una cuenta con los cuatro
+   permisos obligatorios puede guardar sin responsable/proveedor.
+
+La UI bloquea el envío mientras espera y retira el formulario tras el éxito.
+Esto no garantiza idempotencia ante reintentos de red: un resultado incierto no
+se reenvía automáticamente. Si se pierde la confirmación, verifica el guardado
+antes de repetir la solicitud; no se incorpora una clave de idempotencia en B17.
+
+`users:setup-dev` concede SELECT e INSERT sobre Asset, sin UPDATE ni DELETE.
+Se necesita SELECT para devolver los valores persistidos mediante INSERT RETURNING;
+no se expone una acción genérica de lectura de activos. No se requiere otra
+migración respecto a B16. Para repetir los escenarios del formulario aislados:
+
+```sh
+npm run test:e2e -- tests/e2e/assets.spec.ts
+```

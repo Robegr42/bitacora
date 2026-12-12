@@ -23,6 +23,7 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     "/dashboard/:path*",
+    "/assets/:path*",
     "/users/:path*",
     "/roles/:path*",
     "/sites/:path*",

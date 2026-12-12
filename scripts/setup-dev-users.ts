@@ -36,6 +36,7 @@ async function main() {
     await admin.query(
       'GRANT SELECT, INSERT, UPDATE ON "Location", "AssetCategory", "Person", "Supplier" TO bitacora_app',
     );
+    await admin.query('GRANT SELECT, INSERT ON "Asset" TO bitacora_app');
     await admin.query(
       'GRANT INSERT, DELETE ON "RolePermission", "UserRole" TO bitacora_app',
     );

@@ -14,7 +14,7 @@ Seguimiento del roadmap de [SPEC.md](SPEC.md), sección 48. Conserva los identif
 
 La carpeta `plans/` contiene los planes de estas tareas. Cuando se solicite planificar una tarea, crea su archivo con el formato `plans/Bxx-nombre-descriptivo.md` y enlázalo desde la entrada correspondiente.
 
-Un plan describe alcance, pasos, dependencias, decisiones y verificación de su tarea. B01–B16 están completados para desarrollo local. El aprovisionamiento remoto de B03 se difiere. La siguiente tarea es B17.
+Un plan describe alcance, pasos, dependencias, decisiones y verificación de su tarea. B01–B17 están completados para desarrollo local. El aprovisionamiento remoto de B03 se difiere. La siguiente tarea es B18.
 
 ## Tareas completadas
 
@@ -170,15 +170,17 @@ Un plan describe alcance, pasos, dependencias, decisiones y verificación de su 
 
   Verificado el 2026-12-11. Se añadió `Asset` con siete FKs que preservan la organización y referencias, identificadores UUID internos y públicos independientes, estado inicial DRAFT, numeración nullable para borradores hasta B18, importe Decimal(19,4), días civiles DATE y timestamps UTC. La migración aditiva incorpora seis CHECKs y se aplicó a `bitacora_dev`; no se detectó drift respecto al esquema Prisma, no se crearon activos de prueba y el rol runtime no recibió acceso anticipado a Asset. Pasaron generación y validación Prisma, lint, tipos, formato, build, 18 pruebas unitarias, 5 diagnósticos y los 46 casos de integración en serie. La actualización desde B15 conserva usuarios, sesiones y catálogos. Pasaron los 4 casos de regresión de autenticación de escritorio en Playwright; no se añadió UI ni se ejecutó la batería completa de navegador para este batch de persistencia. Preparación y contrato en [README.md](README.md#modelo-base-de-activos-b16).
 
-## Roadmap pendiente
-
-- [ ] **B17 — Asset create**
+- [x] **B17 — Asset create**
 
   Plan: [B17 — Creación de activos](plans/B17-asset-create.md).
 
   Alcance: Formulario. Zod. Service. Server action.
 
   Aceptación: Puede crearse un activo válido.
+
+  Verificado el 2026-12-11. `/assets/new` permite guardar borradores DRAFT con categoría y ubicación obligatorias, selecciones opcionales de persona/proveedor y datos de compra. El servicio valida permisos, organización, jerarquías y actividad dentro de una única transacción con el bloqueo compartido de catálogos; no acepta actores, estado, número ni IDs internos enviados por el cliente. La confirmación devuelve los datos persistidos y permite iniciar otro borrador. Los importes se procesan como texto y Decimal, sin punto flotante ni redondeo de entradas inválidas. Se reutiliza B16 sin migración nueva; se prepararon SELECT e INSERT para el rol runtime, sin UPDATE ni DELETE. Pasaron lint, tipos, formato, build, 20 pruebas unitarias, 5 diagnósticos y los 51 casos de integración en serie. Playwright pasó los 6 casos nuevos de activos en móvil, tableta y escritorio y los 7 de regresión de autenticación/usuarios de escritorio; no se ejecutó la suite completa de navegador. Se revisó el formulario local y su captura móvil sin desbordamiento ni creación de activos de prueba en desarrollo. No hay idempotencia de red ni reenvíos automáticos; numeración, listado, detalle y alta operativa siguen sus batches. Prueba manual en [README.md](README.md#creación-de-activos-b17).
+
+## Roadmap pendiente
 
 - [ ] **B18 — Inventory number generator**
 

@@ -95,6 +95,90 @@ async function main() {
         },
       });
       await grantUsersAdministrator(fixture.database, admin.id);
+      const assetCode = `ASSET_${project.toUpperCase()}`;
+      await fixture.database.assetCategory.create({
+        data: {
+          organizationId: organization.id,
+          name: `Categoría activos ${project}`,
+          code: assetCode,
+        },
+      });
+      const assetSite = await fixture.database.site.create({
+        data: {
+          organizationId: organization.id,
+          name: `Centro activos ${project}`,
+          code: assetCode,
+        },
+      });
+      await fixture.database.location.create({
+        data: {
+          organizationId: organization.id,
+          siteId: assetSite.id,
+          name: `Sala activos ${project}`,
+          code: assetCode,
+          type: "ROOM",
+        },
+      });
+      await fixture.database.person.create({
+        data: {
+          organizationId: organization.id,
+          firstName: "Responsable",
+          lastName: project,
+          employeeNumber: assetCode,
+        },
+      });
+      await fixture.database.supplier.create({
+        data: {
+          organizationId: organization.id,
+          name: `Proveedor activos ${project}`,
+          taxId: assetCode,
+        },
+      });
+      const creator = await fixture.database.user.create({
+        data: {
+          organizationId: organization.id,
+          name: `Creador ${project}`,
+          email: `creator-${project}@example.test`,
+          credential: { create: { passwordHash: hash } },
+        },
+      });
+      const creatorPermissions = await fixture.database.permission.findMany({
+        where: {
+          code: {
+            in: [
+              "asset.view",
+              "asset.create",
+              "category.view",
+              "location.view",
+            ],
+          },
+        },
+      });
+      const creatorRole = await fixture.database.role.upsert({
+        where: {
+          organizationId_code: {
+            organizationId: organization.id,
+            code: "ASSET_CREATOR",
+          },
+        },
+        update: {},
+        create: {
+          organizationId: organization.id,
+          code: "ASSET_CREATOR",
+          name: "Creación de borradores",
+          permissions: {
+            create: creatorPermissions.map((p) => ({ permissionId: p.id })),
+          },
+        },
+      });
+      await fixture.database.userRole.create({
+        data: {
+          organizationId: organization.id,
+          userId: creator.id,
+          roleId: creatorRole.id,
+        },
+      });
+
       const viewer = await fixture.database.user.create({
         data: {
           organizationId: organization.id,
