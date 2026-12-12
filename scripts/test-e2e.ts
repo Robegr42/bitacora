@@ -59,6 +59,17 @@ async function main() {
       await fixture.database.permission.findUniqueOrThrow({
         where: { code: "category.view" },
       });
+    const personReadPermission =
+      await fixture.database.permission.findUniqueOrThrow({
+        where: { code: "person.view" },
+      });
+    const foreignPerson = await fixture.database.person.create({
+      data: {
+        organizationId: foreignOrganization.id,
+        firstName: "Persona",
+        lastName: "Ajena",
+      },
+    });
     for (const project of ["mobile", "tablet", "desktop"]) {
       await fixture.database.user.create({
         data: {
@@ -104,6 +115,7 @@ async function main() {
             create: [
               { permissionId: permission.id },
               { permissionId: categoryReadPermission.id },
+              { permissionId: personReadPermission.id },
             ],
           },
         },
@@ -119,7 +131,11 @@ async function main() {
     const exitCode = await new Promise<number>((resolve, reject) => {
       const child = spawn(
         process.execPath,
-        ["node_modules/@playwright/test/cli.js", "test"],
+        [
+          "node_modules/@playwright/test/cli.js",
+          "test",
+          ...process.argv.slice(2),
+        ],
         {
           stdio: "inherit",
           env: {
@@ -130,6 +146,7 @@ async function main() {
             AUTH_SECRET: randomBytes(48).toString("base64url"),
             NEXTAUTH_URL: "http://127.0.0.1:3105",
             E2E_PASSWORD: password,
+            E2E_FOREIGN_PERSON_ID: foreignPerson.id,
             E2E_FOREIGN_USER_ID: foreign.id,
             BITACORA_E2E_ISOLATED: "true",
           },

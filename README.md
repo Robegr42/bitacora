@@ -13,7 +13,8 @@ de usuarios, B07 administra los roles y permisos de la organización y B08
 centraliza la autorización de las consultas y cambios protegidos. B09 completa
 el contexto de la organización activa, B10 permite gestionar centros y B11 añade
 ubicaciones jerárquicas por centro. B12 incorpora el árbol navegable y el
-selector jerárquico. B13 incorpora el catálogo de categorías de activos. La
+selector jerárquico. B13 incorpora el catálogo de categorías de activos y B14 añade el directorio de
+personas y su selector de responsables. La
 conexión remota sigue pendiente.
 
 ## Requisitos e instalación
@@ -628,3 +629,50 @@ requieren `category.view` y `category.manage`.
 El código se normaliza a mayúsculas y es único por organización. La jerarquía
 admite varios niveles. El servicio bloquea cambios incompatibles en la misma
 organización y pide recargar si se intenta guardar una versión anterior.
+
+## Personas (B14)
+
+Con PostgreSQL local activo, actualiza el esquema y los permisos del administrador:
+
+```sh
+npm run db:generate
+npm run db:migrate
+npm run users:setup-dev
+npm run dev
+```
+
+Abre **Inventario → Personas** (`/people`). Puedes crear una persona sin cuenta
+con nombre y apellidos, y añadir número de empleado, correo, teléfono,
+departamento y puesto opcionales. El número de empleado es una referencia de
+búsqueda, admite duplicados y no se convierte automáticamente a mayúsculas.
+
+Prueba manual:
+
+1. Crea una persona y edita su departamento. Comprueba los mensajes de éxito.
+2. Búscala por nombre completo o número de empleado y filtra por estado.
+3. En **Persona responsable**, busca una persona activa, selecciónala y pulsa
+   **Confirmar selección**: se valida otra vez en servidor y se abre su ficha.
+4. Desactívala y comprueba que desaparece del selector. Desde el listado de
+   inactivas, abre su ficha y reactívala. No se elimina su información.
+5. Desde **Roles**, concede solo `person.view` a una cuenta de prueba. Puede
+   consultar y seleccionar, pero no crear ni guardar cambios. La gestión exige
+   también `person.manage`.
+6. Abre una ficha en dos pestañas, guarda en una y después en la otra: la segunda
+   debe pedir recargar para evitar sobrescribir la primera edición.
+
+`Person` y `User` son independientes. La relación opcional `User.personId` exige
+la misma organización; B14 no incorpora un flujo para vincular cuentas. Cambiar
+el estado de una persona no altera cuentas ni sesiones. El selector devuelve
+solo identificador, nombre, apellidos y número de empleado. La relación con
+activos se incorporará en B16–B17; confirmar aquí solo abre la ficha y no guarda
+una asignación. El futuro servicio de asignación deberá validar de nuevo la
+persona dentro de su propia transacción.
+
+Las pruebas de Personas están incluidas en `npm test`, `npm run test:integration`
+y `npm run test:e2e`. Integración y E2E usan bases temporales independientes de
+los datos de desarrollo.
+
+Para repetir únicamente los escenarios de navegador de Personas, usa
+`npm run test:e2e -- tests/e2e/people.spec.ts`; conserva la preparación y la base
+aislada del runner. Si usas Chrome instalado, configura
+`PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` según `playwright.config.ts`.

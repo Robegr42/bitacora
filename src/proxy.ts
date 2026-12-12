@@ -28,5 +28,6 @@ export const config = {
     "/sites/:path*",
     "/locations/:path*",
     "/categories/:path*",
+    "/people/:path*",
   ],
 };

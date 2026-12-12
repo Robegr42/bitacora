@@ -1,6 +1,6 @@
 # B14 — Personas
 
-Plan pendiente de implementación. Sigue a [B13](B13-asset-categories.md) en el roadmap. Reutiliza el contexto de organización y RBAC de B07–B09 y completa la relación opcional prevista en [B06](B06-users.md). Referencias en [SPEC.md](../SPEC.md), secciones 2.4–2.5, 8, 10, 32–33, 48 y 54, y en [TASK.md](../TASK.md).
+Implementado y verificado el 2026-12-11. Sigue a [B13](B13-asset-categories.md) en el roadmap. Reutiliza el contexto de organización y RBAC de B07–B09 y completa la relación opcional prevista en [B06](B06-users.md). Referencias en [SPEC.md](../SPEC.md), secciones 2.4–2.5, 8, 10, 32–33, 48 y 54, y en [TASK.md](../TASK.md).
 
 ## Objetivo
 
@@ -25,3 +25,18 @@ Gestionar el directorio de personas de una organización y buscar y seleccionar 
 - En PostgreSQL aislado, comprobar la migración desde cero y desde el esquema anterior con usuarios existentes, los privilegios del rol local y el rechazo de vínculos `User`–`Person` entre organizaciones. Verificar que cambiar el estado de una persona deja intactas las cuentas y sus sesiones.
 - Probar listados, detalle, búsqueda, selección y mutaciones con sesión ausente, permisos de lectura o gestión y dos organizaciones. Comprobar homónimos, campos opcionales, paginación, rechazo de una persona inactiva tras cargar las opciones y conflicto al guardar dos versiones de una ficha.
 - En Playwright, crear y editar una persona, encontrarla por nombre o número de empleado y seleccionarla. Desactivarla, comprobar que desaparece del selector y reactivarla desde el listado de inactivas. Verificar acceso de solo lectura y denegación por ID ajeno. Ejecutar lint, tipos, formato, validación de Prisma, pruebas y build.
+
+## Decisiones de implementación
+
+Se adopta el número de empleado como referencia opcional no única. La relación
+`User.personId` admite varias cuentas por persona en el esquema; no hay interfaz
+ni acción pública para vincular cuentas en B14. El estado de una persona no
+modifica el de una cuenta. Confirmar en el directorio abre la ficha; B16–B17
+validarán y persistirán la asignación al activo en su propia transacción.
+
+## Resultado
+
+B14 completado. Verificaciones y repeticiones enfocadas registradas en
+[TASK.md](../TASK.md). La migración se aplicó al entorno local y el administrador
+dispone de los nuevos permisos. La asignación persistida a activos queda para
+B16–B17. No se añadieron dependencias, commits ni despliegues.

@@ -23,6 +23,7 @@ model Organization {
   roles           Role[]
   sites           Site[]
   assetCategories AssetCategory[]
+  people          Person[]
 }
 
 enum AssetCategoryStatus {
@@ -121,6 +122,8 @@ enum UserStatus {
 }
 
 model User {
+  personId       String?             @db.Uuid
+  person         Person?             @relation(fields: [organizationId, personId], references: [organizationId, id], onDelete: Restrict, onUpdate: NoAction)
   id             String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   organizationId String              @db.Uuid
   organization   Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
@@ -203,4 +206,30 @@ model LoginThrottle {
   email           String   @id
   attempts        Int
   windowStartedAt DateTime @db.Timestamptz(3)
+}
+
+enum PersonStatus {
+  ACTIVE
+  INACTIVE
+}
+
+model Person {
+  id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String       @db.Uuid
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  firstName      String
+  lastName       String
+  employeeNumber String?
+  email          String?
+  phone          String?
+  department     String?
+  position       String?
+  status         PersonStatus @default(ACTIVE)
+  version        Int          @default(0)
+  createdAt      DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime     @default(now()) @updatedAt @db.Timestamptz(3)
+  users          User[]
+
+  @@unique([organizationId, id])
+  @@index([organizationId, lastName, firstName, id])
 }

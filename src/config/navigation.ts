@@ -8,7 +8,8 @@ type NavigationItem = {
     | "/roles"
     | "/sites"
     | "/locations"
-    | "/categories";
+    | "/categories"
+    | "/people";
   permission?: PermissionCode;
 };
 type NavigationGroup = { label: string; items: readonly NavigationItem[] };
@@ -22,7 +23,7 @@ export const navigation: readonly NavigationGroup[] = [
       { label: "Categorías", href: "/categories", permission: "category.view" },
       { label: "Centros", href: "/sites", permission: "location.view" },
       { label: "Ubicaciones", href: "/locations", permission: "location.view" },
-      { label: "Personas" },
+      { label: "Personas", href: "/people", permission: "person.view" },
       { label: "Proveedores" },
     ],
   },

@@ -14,7 +14,7 @@ Seguimiento del roadmap de [SPEC.md](SPEC.md), sección 48. Conserva los identif
 
 La carpeta `plans/` contiene los planes de estas tareas. Cuando se solicite planificar una tarea, crea su archivo con el formato `plans/Bxx-nombre-descriptivo.md` y enlázalo desde la entrada correspondiente.
 
-Un plan describe alcance, pasos, dependencias, decisiones y verificación de su tarea. B01–B13 están completados para desarrollo local. El aprovisionamiento remoto de B03 se difiere. La siguiente tarea es B14.
+Un plan describe alcance, pasos, dependencias, decisiones y verificación de su tarea. B01–B14 están completados para desarrollo local. El aprovisionamiento remoto de B03 se difiere. La siguiente tarea es B15.
 
 ## Tareas completadas
 
@@ -140,15 +140,17 @@ Un plan describe alcance, pasos, dependencias, decisiones y verificación de su 
 
   Verificado el 2026-12-11. `/categories` permite buscar, crear, editar, desactivar y reactivar categorías con un padre opcional. Se comprobó el aislamiento por organización, la unicidad del código, el rechazo de ciclos y las escrituras concurrentes. La migración se aplicó a `bitacora_dev` y se verificaron los privilegios de `bitacora_app`. Pasaron lint, tipos, formato, build, generación y validación de Prisma, 16 pruebas unitarias, 5 de diagnóstico y 29 de integración. En Playwright pasaron los 25 casos existentes y, en una repetición enfocada, los 3 casos de categorías en móvil, tableta y escritorio. Se mantuvieron las dos omisiones previstas de autenticación. Prueba manual en [README.md](README.md#categorías-de-activos-b13).
 
-## Roadmap pendiente
-
-- [ ] **B14 — People**
+- [x] **B14 — People**
 
   Plan: [B14 — Personas](plans/B14-people.md).
 
   Alcance: Modelo Person. CRUD. Búsqueda.
 
   Aceptación: Persona seleccionable como responsable.
+
+  Verificado el 2026-12-11. `/people` permite crear, editar, buscar por nombre completo o número de empleado, filtrar, desactivar y reactivar personas. El selector pagina personas activas y revalida la selección en servidor antes de abrir su ficha. Se añadió `User.personId` opcional con aislamiento por organización, sin vinculación pública de cuentas ni cambios en sus sesiones. La migración aditiva se aplicó a `bitacora_dev`; se comprobaron los privilegios de `bitacora_app`. Pasaron generación y validación de Prisma, lint, tipos, formato, build, 17 pruebas unitarias y 5 de diagnóstico. Los 34 casos de integración quedaron verificados con una repetición enfocada de ubicaciones tras un timeout. En Playwright pasaron los 28 casos anteriores y los 3 nuevos de Personas en una repetición enfocada, tras corregir localizadores y sincronización de la prueba; se mantienen las dos omisiones previstas de autenticación. La prueba de migración conserva usuarios, credenciales y sesiones existentes. Se verificó visualmente el directorio local con la cuenta de desarrollo. Prueba manual en [README.md](README.md#personas-b14).
+
+## Roadmap pendiente
 
 - [ ] **B15 — Suppliers**
 
